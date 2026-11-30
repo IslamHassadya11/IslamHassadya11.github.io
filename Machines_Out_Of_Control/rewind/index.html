@@ -129,6 +129,15 @@ main.view-board{max-width:1500px}
 .pdel{border:0;background:none;color:var(--muted);font-size:12.5px;text-decoration:underline;padding:0}
 .think{clear:both;margin-top:16px;background:linear-gradient(135deg,#fff8e6,#fffdf6);border:2px dashed #f2c46b;border-radius:16px;padding:14px 18px;font-size:18px;font-weight:700;color:var(--navy)}
 .think b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8a5a00;margin-bottom:4px}
+.presbtn{border:0;background:var(--gc);color:#fff;font-weight:800;border-radius:999px;padding:5px 11px;font-size:13px;margin-inline-start:auto}
+.rb-colh .presbtn+.cnt{margin-inline-start:6px}
+.presov{position:fixed;inset:0;z-index:85;background:rgba(8,20,45,.5);backdrop-filter:blur(4px);display:grid;place-items:center;animation:fade .25s}
+.presbox{width:min(1200px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#fff,var(--gcl));border-radius:28px;padding:30px 36px;border-top:10px solid var(--gc);box-shadow:0 30px 90px rgba(8,20,45,.35);animation:popin .45s}
+.presh{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.presh .pt{--s:84px}.presh h2{margin:0;font-size:38px}
+.presnav{margin-inline-start:auto;display:flex;gap:8px}
+.prescard{margin:22px 0;background:#fff;border:3px solid var(--gc);border-radius:22px;padding:24px 28px}
+.pbig{font-size:34px;font-weight:800;color:var(--navy);line-height:1.3;margin-top:6px}
+.presposts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.presposts .ptx{font-size:20px}
 /* exhibit blocks */
 .lead2{font-size:19px;color:var(--ink)}
 .q2{margin:6px 0 16px;background:linear-gradient(135deg,#f6f3ff,#eaf7fd);border-inline-start:6px solid var(--gc);border-radius:18px;padding:20px 24px;font-size:21px;font-weight:700;color:var(--navy);line-height:1.5}
