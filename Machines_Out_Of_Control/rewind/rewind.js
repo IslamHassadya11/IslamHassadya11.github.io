@@ -64,7 +64,6 @@ function viewHome(app){
   app.innerHTML = `<section class="w-hero rw"><div class="w-hero-in"><div class="w-hero-txt">
     <div class="w-kick">Machines, Out of Control · Live activity · 2 December 2026</div>
     <h1>Project REWIND</h1>
-    <div class="rw-heb">המשימה שלנו היא למנוע את אובדן השליטה הבא</div>
     <p class="rw-lead">Four teams. Four timelines. One decision. The unit ended in the control room in July 2026. Today we go back even further.</p>
     <div class="row"><button class="btn big" onclick="go('machine')">Start the time machine ${ARR}</button>
       <button class="btn big glass" onclick="go('board')">The wall</button></div>
@@ -103,7 +102,7 @@ function viewTimelines(app){
    <div class="tlmap"><div class="tlmap-in">${[1,2,3,4].map(k=>`<div class="tlnode" style="--gc:${GUIDE[k].gc}"><i></i><b>${DATES[k]}</b><small>${["Before","During","After","Hypothetical future"][k-1]}</small></div>`).join("")}</div></div>
    <div class="portals">${[1,2,3,4].map(k=>{const t=TEAMS[k],g=GUIDE[k];return `<button class="portal" style="--gc:${g.gc}" onclick="go('team${k}')">
      <div class="ph"><img src="${t.img}" alt=""><span class="pt"><img src="${g.img}" alt=""></span></div>
-     <div class="pb"><span class="grole">Timeline 0${k} · ${DATES[k]}</span><h3>${esc(t.who)}</h3>${t.hypo?'<span class="hypo">תרחיש עתידי היפותטי</span>':''}
+     <div class="pb"><span class="grole">Timeline 0${k} · ${DATES[k]}</span><h3>${esc(t.who)}</h3>${t.hypo?'<span class="hypo">Hypothetical future</span>':''}
      <p>${esc(t.mission)}</p><span class="go">Enter with ${esc(g.name)} ${ARR}</span></div></button>`;}).join("")}</div></div>`;
 }
 
@@ -117,7 +116,7 @@ function viewTeam(app){
     say = LINES[k].arrive + ` Your mission: <strong>${esc(t.mission)}</strong>`;
     body = tmHTML("tmT", t.img, t.dir==="fwd"?"Travelling forward in time":"Travelling back in time", esc(t.when+" · "+t.who), esc(t.arrive)) +
       `<div class="blk" style="margin-top:18px"><div class="kicker">You hand in</div><h3 style="margin:0">${esc(t.handin)}</h3>
-       ${t.hypo?'<p class="hypo" style="margin-top:10px">תרחיש עתידי היפותטי · Hypothetical future scenario</p>':''}</div>`;
+       ${t.hypo?'<p class="hypo" style="margin-top:10px">Hypothetical future scenario</p>':''}</div>`;
   } else if (cur.startsWith("ex")){
     const n = +cur.slice(2), e = t.ex[n];
     say = LINES[k].ex[n];
@@ -291,15 +290,25 @@ function postHTML(p, own){
   return `<div class="post ${p.kind==='card'?'pin':''}"><div class="pk">${k[0]} ${k[1]}</div><div class="ptx">${esc(p.text)}</div>
     <div class="pf"><span>${String(tm.getHours()).padStart(2,"0")}:${String(tm.getMinutes()).padStart(2,"0")}</span>${own?`<button class="pdel" onclick="delPost('${p.id}')">Remove</button>`:""}</div></div>`;
 }
+function present(k){
+  document.querySelectorAll(".presov").forEach(x=>x.remove());
+  const g=GUIDE[k], mine=S.wall.filter(p=>p.team==k), card=mine.filter(p=>p.kind==="card").slice(-1)[0], rest=mine.filter(p=>p.kind!=="card");
+  const d=document.createElement("div"); d.className="presov"; d.style.setProperty("--gc",g.gc); d.style.setProperty("--gcl",g.gcl);
+  d.innerHTML=`<div class="presbox"><div class="presh"><span class="pt"><img src="${g.img}" alt=""></span><div><div class="kicker">Who is presenting now? · ${DATES[k]}</div><h2>${esc(TEAMS[k].who)}</h2></div>
+    <div class="presnav"><button class="btn ghost small" ${k>1?"":"disabled"} onclick="present(${k-1})">← Previous</button><button class="btn ghost small" ${k<4?"":"disabled"} onclick="present(${k+1})">Next →</button><button class="btn small" onclick="this.closest('.presov').remove()">Close</button></div></div>
+    <div class="prescard">${card?`<div class="pk">📌 Our card</div><div class="pbig">${esc(card.text)}</div>`:`<div class="empty">No card pinned yet.</div>`}</div>
+    <div class="presposts">${rest.map(p=>`<div class="post"><div class="pk">${(KINDS[p.kind]||KINDS.idea).join(" ")}</div><div class="ptx">${esc(p.text)}</div></div>`).join("")}</div></div>`;
+  document.body.appendChild(d);
+}
 function delPost(id){ S.wall = S.wall.filter(p=>p.id!==id); save(); render("board"); }
 function viewBoard(app){
   const heads = {1:"When research must stop",2:"The first 30 minutes",3:"The controls we build in",4:"The three requirements"};
   const draw = () => {
-    app.innerHTML = `<div class="bhead"><div><div class="kicker">Back to 2 December 2026 · the wall</div><h1>The Human Control Protocol</h1></div><div class="bheb">אמנת השליטה האנושית</div></div>
+    app.innerHTML = `<div class="bhead"><div><div class="kicker">Back to 2 December 2026 · the wall</div><h1>The Human Control Protocol</h1></div></div>
      <div class="chain">${[1,2,3,4].map(k=>`<span class="cl" style="--gc:${GUIDE[k].gc}">${DATES[k]} · ${esc(TEAMS[k].who)}</span>${k<4?'<b class="carr">→</b>':""}`).join("")}</div>
      <div class="rb-cols">${[1,2,3,4].map(k=>{const g=GUIDE[k], mine=S.wall.filter(p=>p.team==k), allc=mine.filter(p=>p.kind==="card"), cards=mine.filter(p=>p.kind==="card").slice(-1), rest=mine.filter(p=>p.kind!=="card").sort((a,b)=>b.ts-a.ts);
        return `<section class="rb-col" style="--gc:${g.gc};--gcl:${g.gcl}">
-       <div class="rb-colh"><span class="pt"><img src="${g.img}" alt=""></span><div><b>${esc(TEAMS[k].who)}</b><small>${DATES[k]} · ${heads[k]}</small></div><span class="cnt">${mine.length-Math.max(0,allc.length-1)}</span></div>
+       <div class="rb-colh"><span class="pt"><img src="${g.img}" alt=""></span><div><b>${esc(TEAMS[k].who)}</b><small>${DATES[k]} · ${heads[k]}</small></div><button class="presbtn" onclick="present(${k})">🎤 Present</button><span class="cnt">${mine.length-Math.max(0,allc.length-1)}</span></div>
        <button class="addbtn" onclick="composer(${k})">＋ Add a post</button>
        ${cards.concat(rest).map(p=>postHTML(p,true)).join("") || `<div class="empty">Nothing here yet. Posts from ${esc(TEAMS[k].who)} appear here.</div>`}</section>`;}).join("")}</div>
      <div class="bfoot"><span>${CONFIG.ENDPOINT?"🟢 Live: posts from the four team laptops appear here every few seconds.":"Offline mode: add posts here by hand, or connect the backend so the team laptops post directly."}</span>
