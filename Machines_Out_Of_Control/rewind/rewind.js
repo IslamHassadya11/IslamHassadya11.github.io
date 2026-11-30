@@ -80,6 +80,7 @@ function tmHTML(id, img, label, h2, p, splitHTML=""){
 }
 function runTM(id, from, to, land, after){
   const box = document.getElementById(id); if (!box) return; const out = box.querySelector(".tt-date");
+  const ic = box.querySelector(".tt-ic"); if (ic) ic.textContent = to>from ? "⏩" : "⏪";
   out.textContent = fmt(from);
   const done = () => { out.textContent = land; box.classList.remove("warp"); box.classList.add("arrived"); after && setTimeout(after, 1600); };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches){ done(); return; }
@@ -98,7 +99,7 @@ function viewMachine(app){
 /* ---------------- timelines ---------------- */
 function viewTimelines(app){
   app.innerHTML = `<div class="wrapc"><div class="kicker">Project REWIND</div><h2>Four timelines. Choose yours.</h2>
-   <p class="hint" style="font-size:17px">Each team lands at a different moment, with different evidence. Your decision is sent to the next timeline.</p>
+   <p class="hint" style="font-size:17px">Each team lands at a different moment, with different evidence and its own dilemma. Everything ends up on one wall.</p>
    <div class="tlmap"><div class="tlmap-in">${[1,2,3,4].map(k=>`<div class="tlnode" style="--gc:${GUIDE[k].gc}"><i></i><b>${DATES[k]}</b><small>${["Before","During","After","Hypothetical future"][k-1]}</small></div>`).join("")}</div></div>
    <div class="portals">${[1,2,3,4].map(k=>{const t=TEAMS[k],g=GUIDE[k];return `<button class="portal" style="--gc:${g.gc}" onclick="go('team${k}')">
      <div class="ph"><img src="${t.img}" alt=""><span class="pt"><img src="${g.img}" alt=""></span></div>
@@ -129,13 +130,11 @@ function viewTeam(app){
       <span class="hint">Your alert can arrive at any moment. Post your ideas to your section of the wall as you go.</span></div>
       <ol class="qlist">${t.q.slice(0,seen).map(q=>`<li>${esc(q)}</li>`).join("")}</ol></div>`;
   } else {
-    const prev = k>1 ? (S.cards[k-1] || null) : null;
-    say = `Decision time. Write one card. It travels through time to the next team${k==4?", and then everything goes up on the board":""}.`;
-    body = (k>1 ? `<div class="frompast"><b>📨 A message from the past · Timeline 0${k-1}, ${DATES[k-1]}</b><div style="font-size:18px;margin-top:6px" id="pastTxt">${prev?esc(prev):"Waiting for it. If it doesn’t appear here, your facilitator will bring it on paper."}</div></div>`:"") +
-      `<div class="blk"><div class="kicker">Your card</div><div class="tmpl">${esc(t.card)}</div>
+    say = `Decision time. Write your team’s card. It gets pinned to the top of your section of the wall, and the class reads all four together at the end.`;
+    body = `<div class="blk"><div class="kicker">Your card</div><div class="tmpl">${esc(t.card)}</div>
        <textarea class="cardt" id="cardt" placeholder="Write your team’s decision here …">${esc(S.cards[k]||"")}</textarea>
-       <div class="row"><button class="btn big" onclick="sendCard()">Send it through time ${ARR}</button><span class="hint">${esc(t.to)}</span></div>
-       <div id="sentBox">${S.sent&&S.sent[k]?`<div class="sent">✓ Sent. Copy it onto your paper card too.</div>`:""}</div></div>`;
+       <div class="row"><button class="btn big" onclick="sendCard()">Pin it to our wall ${ARR}</button><button class="btn ghost" onclick="go('board')">Look at the wall</button></div>
+       <div id="sentBox">${S.sent&&S.sent[k]?`<div class="sent">✓ Pinned to your section of the wall. You can still edit it and pin it again.</div>`:""}</div></div>`;
   }
   app.innerHTML = `<div class="wrapc" style="--gc:${g.gc};--gcl:${g.gcl}">
     <div class="scene-top"><div class="scene-title"><span class="pt"><img src="${g.img}" alt=""></span><b>${esc(t.when)}</b><span>· ${esc(t.who)}</span></div>
@@ -149,9 +148,6 @@ function viewTeam(app){
   if (cur==="arrive") runTM("tmT", new Date(2026,11,2), t.date, t.land);
   if (cur==="ex3" && t.ex[3].arch) archInit();
   startClock();
-  if (k>1 && cur==="decide") pullCards(()=>{ const p=S.cards[k-1]; if(p){ const el=$("#pastTxt"); if(el) el.textContent=p;
-      S.pastSeen=S.pastSeen||{}; if(!S.pastSeen[k]){ S.pastSeen[k]=true; save();
-        flash(TEAMS[k-1].img, "Flash to the past", t.date, TEAMS[k-1].date, DATES[k-1], "A message from "+DATES[k-1], esc(TEAMS[k-1].who)+" sent you their decision.", ()=>{}); } } });
 }
 function step(d){
   const t = TEAMS[S.team];
@@ -207,13 +203,10 @@ function popQ(){
 /* send through time */
 function sendCard(){
   const k = +S.team, txt = ($("#cardt").value||"").trim(); if (!txt){ $("#cardt").focus(); return; }
-  S.cards[k] = txt; S.sent = S.sent||{}; S.sent[k] = true; save();
-  postWall(k, "card", txt);
-  const to = k<4 ? new Date(...[[2026,6,16],[2026,7,27],[2030,2,3]][k-1]) : new Date(2026,11,2);
-  const ov = document.createElement("div"); ov.className = "sendov";
-  ov.innerHTML = tmHTML("tmS", k<4?TEAMS[k+1].img:"img/board.webp", "Sending through time", k<4?`Delivered to Timeline 0${k+1}`:"Delivered to the board", k<4?`${DATES[k+1]} · ${esc(TEAMS[k+1].who)} will read your card.`:"Back to 2 December 2026. Your card goes up with the other three.");
-  document.body.appendChild(ov);
-  runTM("tmS", new Date(...[[2026,4,20],[2026,6,16],[2026,7,27],[2030,2,3]][k-1]), to, k<4?DATES[k+1]:"2.12.2026", ()=>{ ov.remove(); render("team"); });
+  S.cards[k] = txt; S.sent = S.sent||{}; S.sent[k] = true;
+  S.wall = S.wall.filter(p=>!(p.team==k && p.kind==="card" && p.local)); save();
+  postWall(k, "card", txt); S.wall[S.wall.length-1].local = true; save();
+  flash("img/board.webp", "Back to the present", TEAMS[k].date, new Date(2026,11,2), "2.12.2026", "Pinned to your wall", "Back to 2 December 2026. The class will read all four sections together.", ()=>render("team"));
 }
 /* exhibit renderer, in the unit's block styles */
 function exHTML(e){
@@ -304,9 +297,9 @@ function viewBoard(app){
   const draw = () => {
     app.innerHTML = `<div class="bhead"><div><div class="kicker">Back to 2 December 2026 · the wall</div><h1>The Human Control Protocol</h1></div><div class="bheb">אמנת השליטה האנושית</div></div>
      <div class="chain">${[1,2,3,4].map(k=>`<span class="cl" style="--gc:${GUIDE[k].gc}">${DATES[k]} · ${esc(TEAMS[k].who)}</span>${k<4?'<b class="carr">→</b>':""}`).join("")}</div>
-     <div class="rb-cols">${[1,2,3,4].map(k=>{const g=GUIDE[k], mine=S.wall.filter(p=>p.team==k), cards=mine.filter(p=>p.kind==="card"), rest=mine.filter(p=>p.kind!=="card").sort((a,b)=>b.ts-a.ts);
+     <div class="rb-cols">${[1,2,3,4].map(k=>{const g=GUIDE[k], mine=S.wall.filter(p=>p.team==k), allc=mine.filter(p=>p.kind==="card"), cards=mine.filter(p=>p.kind==="card").slice(-1), rest=mine.filter(p=>p.kind!=="card").sort((a,b)=>b.ts-a.ts);
        return `<section class="rb-col" style="--gc:${g.gc};--gcl:${g.gcl}">
-       <div class="rb-colh"><span class="pt"><img src="${g.img}" alt=""></span><div><b>${esc(TEAMS[k].who)}</b><small>${DATES[k]} · ${heads[k]}</small></div><span class="cnt">${mine.length}</span></div>
+       <div class="rb-colh"><span class="pt"><img src="${g.img}" alt=""></span><div><b>${esc(TEAMS[k].who)}</b><small>${DATES[k]} · ${heads[k]}</small></div><span class="cnt">${mine.length-Math.max(0,allc.length-1)}</span></div>
        <button class="addbtn" onclick="composer(${k})">＋ Add a post</button>
        ${cards.concat(rest).map(p=>postHTML(p,true)).join("") || `<div class="empty">Nothing here yet. Posts from ${esc(TEAMS[k].who)} appear here.</div>`}</section>`;}).join("")}</div>
      <div class="bfoot"><span>${CONFIG.ENDPOINT?"🟢 Live: posts from the four team laptops appear here every few seconds.":"Offline mode: add posts here by hand, or connect the backend so the team laptops post directly."}</span>
