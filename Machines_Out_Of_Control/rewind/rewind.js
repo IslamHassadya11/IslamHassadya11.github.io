@@ -94,18 +94,18 @@ function hiredHTML() {
 function viewHome(app) { viewMachine(app); }
 function viewMachine(app) {
   app.innerHTML = `<div class="wrapc home2">
-   <div class="cliff card tt" id="tm"><img src="img/board.webp" alt=""><div class="tt-scan" aria-hidden="true"></div>
+   <section class="hero2 tt" id="tm"><img class="hbg" src="img/home.webp" alt=""><div class="tt-scan" aria-hidden="true"></div>
      <div class="tt-clock"><span class="tt-ic">⏩</span><span class="tt-lbl">${T("Travelling in time", "נוסעים בזמן")}</span><bdi dir="ltr" class="tt-date">${fmt(new Date())}</bdi></div>
-     <div class="cliff-txt"><p>${T("January 2027. You’ve been hired at OpenAI.", "ינואר 2027. התקבלתם לעבודה ב‑OpenAI.")}</p></div></div>
-   <div id="dil" style="opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s;margin-bottom:36px">${hiredHTML()}</div>
-   <section class="hero2" id="hero2"><div class="hero2-txt">
-     <div class="w-kick">${T("Machines, Out of Control · Live activity · 2 December 2026", "מכונות שיצאו משליטה · פעילות חיה · 2 בדצמבר 2026")}</div>
-     <h1>Project REWIND</h1>
-     <p>${T("Four teams. One decision.", "ארבעה צוותים. הכרעה אחת.")}</p>
-     <button class="btn big" onclick="go('teams')">${T("Find your team", "מצאו את הצוות שלכם")}</button>
-   </div></section></div>`;
+     <div class="hero2-txt">
+       <div class="w-kick">${T("Machines, Out of Control · Live activity · 2 December 2026", "מכונות שיצאו משליטה · פעילות חיה · 2 בדצמבר 2026")}</div>
+       <h1>Project REWIND</h1>
+       <p>${T("Four teams. One decision.", "ארבעה צוותים. הכרעה אחת.")}</p>
+     </div></section>
+   <div id="dil" style="opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s">${hiredHTML()}
+     <div class="row center" style="margin-top:28px"><button class="btn big" onclick="go('teams')">${T("Find your team", "מצאו את הצוות שלכם")}</button></div></div></div>`;
   const box = $("#tm");
-  setTimeout(() => runTM(new Date(), new Date(2027, 0, 15), "1.2027", () => { box.classList.add("arrived"); setTimeout(() => { const d = $("#dil"); if (d) { d.style.opacity = 1; d.style.transform = "none"; } }, 500); }), 600);
+  const show = () => { const d = $("#dil"); if (d) { d.style.opacity = 1; d.style.transform = "none"; } };
+  setTimeout(() => runTM(new Date(), new Date(2027, 0, 15), "1.2027", () => { box.classList.add("arrived"); setTimeout(show, 400); }), 600);
 }
 
 /* ---------------- the four teams ---------------- */
