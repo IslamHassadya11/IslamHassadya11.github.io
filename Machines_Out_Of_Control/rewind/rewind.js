@@ -1,324 +1,299 @@
-/* Project REWIND · live classroom activity · Machines, Out of Control */
-const CONFIG = { ENDPOINT: "" };   // paste the Apps Script /exec URL here to sync cards between laptops and the board
-const INVEST_MIN = 7, DECIDE_MIN = 6;
+/* Project REWIND · live classroom activity · Machines, Out of Control · English and Hebrew */
+const CONFIG = { ENDPOINT: "" };   // paste the Apps Script /exec URL here so the four team laptops and the wall share posts
+const WORK_MIN = 10;                // the group work
+const ALERT_MIN = 5;                // the flash-forward arrives when a team posts its first answer, or at minute 5 if it has not yet
 
-const GUIDE = {
- 1:{name:"Maya",role:"The Researcher",img:"img/p_maya.webp",gc:"#18bfe8",gcl:"#e6f7fe"},
- 2:{name:"Omer",role:"The Investigator",img:"img/p_omer.webp",gc:"#8e5cf2",gcl:"#f1edff"},
- 3:{name:"The Developer",role:"Information systems",img:"img/p_s1.webp",gc:"#ef5b93",gcl:"#fdebf2"},
- 4:{name:"Lexi",role:"The Guardian",img:"img/p_lexi.webp",gc:"#14a58a",gcl:"#e3f8f1"}
-};
-const LINES = {
- 1:{arrive:"Welcome to May 2026. I study how AI works, so I’ll walk you through what this lab knows right now. Nobody here knows yet how this ends.",
-    ex:["First, why labs run tests like this at all, and what they have promised.","This is the part nobody planned. Look at how the agents started talking.","Now, what other labs have found when they tested AI agents.","And this just came from management. Read it carefully."]},
- 2:{arrive:"It’s 16 July 2026. I investigate incidents, and this one has been building for weeks. Here is what our dashboard shows.",
-    ex:["The dashboard. Read it in order.","Is this even unusual? Here’s what we know about AI agents in real attacks.","This went public this morning. And here is what the law expects after a breach.","Now the map. Follow the path from our servers to theirs."]},
- 3:{arrive:"It’s the end of August 2026. The investigation is out, and now it’s our job, the information systems people, to rebuild.",
-    ex:["What the investigation found. Notice that there’s no villain.","The theory behind it: why AI is hard to manage.","Safeguards that already exist around the world.","Your turn. Switch safeguards on and watch the attack path."]},
- 4:{arrive:"It’s 2030. This is a hypothetical future: it happened again. I keep the rulebook, and today we decide what the rules should be.",
-    ex:["The news that started this hearing. Remember: this part is fictional.","The company’s answer.","What the independent investigation found.","And what countries actually do today, in 2026."]}
-};
-const DATES = {1:"May 2026",2:"July 2026",3:"August 2026",4:"2030"};
-if (typeof LINES_OVERRIDE!=="undefined") for (const k in LINES_OVERRIDE) LINES[k].arrive = LINES_OVERRIDE[k];
-
-const KEY = "rewind_v1";
-let S = {}; try{ S = JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){}
-S.cards = S.cards || {};
-const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+const KEY = "rewind_v4";
+let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+S.draft = S.draft || {}; S.start = S.start || {}; S.rows = S.rows || []; S.lang = S.lang || "en"; S.ff = S.ff || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const $ = s => document.querySelector(s);
-const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt = d => `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
-const ARR = '<span aria-hidden="true">→</span>';
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tr = x => x && typeof x === "object" && !Array.isArray(x) ? (x[S.lang] || x.en) : x;
+const T = (en, he) => S.lang === "he" ? he : en;
+const ARR = () => `<span aria-hidden="true">${S.lang === "he" ? "←" : "→"}</span>`;
+const ORDER = [1, 2, 3, 4];
+
+/* decisions are stored as keys and shown in the current language */
+const DECS = { resume: {en:"Resume", he:"לחדש"}, cond: {en:"Resume only if …", he:"לחדש רק אם …"}, pause: {en:"Pause", he:"לעצור"} };
+const WHO = { dev: {en:"Developers", he:"המפתחים"}, sec: {en:"Security team", he:"צוות האבטחה"}, mgmt: {en:"Management", he:"ההנהלה"},
+              aud: {en:"An independent auditor", he:"מבקר חיצוני ועצמאי"}, all: {en:"Shared", he:"אחריות משותפת"} };
+const decTxt = (d, c) => !d ? "" : d === "cond" ? T("Resume only if ", "לחדש רק אם ") + (c || "…") : tr(DECS[d]);
+const ruleLines = r => r && r.what ? [r.what, T("Responsible: ", "אחראי: ") + (r.who ? tr(WHO[r.who]) : "—"), T("Checked by: ", "נבדק על ידי: ") + (r.check || "—")] : [];
+
+/* the answer sections, in the style of a short worksheet: a heading, a prompt, short lines */
+const SECTIONS = [
+ {key:"arg", h:{en:"Our strongest argument", he:"הטיעון הכי חזק שלנו"}, p:{en:"Which exhibit makes your case? Name it, and say what it shows.", he:"איזה מיצג מוכיח את העמדה שלכם? ציינו אותו, ומה הוא מראה."}},
+ {key:"risk", h:{en:"The main risk", he:"הסיכון המרכזי"}, p:{en:"What could happen if the company ignores your recommendation?", he:"מה עלול לקרות אם החברה תתעלם מההמלצה שלכם?"}},
+ {key:"mind", h:{en:"What would change our mind?", he:"מה היה משנה את דעתנו?"}, p:{en:"One fact or event that would make your team switch sides.", he:"עובדה או אירוע אחד שהיו גורמים לצוות שלכם לעבור צד."}}
+];
+
+/* ---------------- shared state (backend rows: submit / alert / open / reset) ---------------- */
+function send(kind, team, text) {
+  const r = { ts: Date.now(), id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), team: team || 0, kind, text: text || "" };
+  S.rows.push(r); save();
+  if (CONFIG.ENDPOINT) fetch(CONFIG.ENDPOINT, { method: "POST", body: JSON.stringify(r) }).catch(() => {});
+}
+function pull(cb) {
+  if (!CONFIG.ENDPOINT) { cb && cb(); return; }
+  fetch(CONFIG.ENDPOINT + "?t=" + Date.now()).then(r => r.json()).then(d => {
+    const have = new Set(S.rows.map(r => r.id));
+    (d.posts || []).forEach(r => { if (r.id && !have.has(r.id)) S.rows.push(r); });
+    save(); cb && cb();
+  }).catch(() => cb && cb());
+}
+function session() {
+  const rows = S.rows.slice().sort((a, b) => a.ts - b.ts);
+  const lastReset = rows.filter(r => r.kind === "reset").map(r => r.ts).pop() || 0;
+  const live = rows.filter(r => r.ts > lastReset), sub = {};
+  live.filter(r => r.kind === "submit").forEach(r => { try { sub[r.team] = JSON.parse(r.text); } catch (e) {} });
+  const alert = live.some(r => r.kind === "alert"), posted = ORDER.filter(k => sub[k] && sub[k].final).length;
+  return { sub, alert, posted, open: posted === 4 || live.some(r => r.kind === "open"), since: lastReset };
+}
 
 /* ---------------- router ---------------- */
-function route(){
-  const h = location.hash.slice(1) || "home";
-  const m = h.match(/^team(\d)$/);
-  if (m && TEAMS[m[1]]){ if (S.team!==m[1]){ S.team=m[1]; S.scene=0; S.alertDone=false; S.timerEnd=null; S.decideEnd=null; save(); } render("team"); }
-  else render(["home","machine","timelines","board"].includes(h)?h:"home");
+function route() {
+  const h = location.hash.slice(1) || "home", m = h.match(/^team(\d)$/);
+  if (m && TEAMS[m[1]]) render("team", +m[1]);
+  else render(["home", "machine", "teams", "wall"].includes(h) ? h : "home");
 }
 window.addEventListener("hashchange", route);
-function go(h){ location.hash = h; }
-
-function header(){
+function go(h) { location.hash = h; }
+function setLang(l) { const m = location.hash.match(/team(\d)/); if (m) draft(+m[1]); S.lang = l; save(); route(); }
+function header() {
   $("#top").innerHTML = `<div class="top-in"><a class="brand" href="#home"><img src="img/logo.png" alt=""><span>Project REWIND</span></a>
-   <nav class="nav-links"><button onclick="go('timelines')">Timelines</button><button onclick="go('board')">The wall</button></nav></div>`;
+   <nav class="nav-links"><button onclick="go('teams')">${T("The teams", "הצוותים")}</button><button onclick="go('wall')">${T("The wall", "הקיר")}</button>
+   <button class="lang" onclick="setLang('${S.lang === "he" ? "en" : "he"}')">${S.lang === "he" ? "English" : "עברית"}</button></nav></div>`;
+}
+function render(v, k) {
+  document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === "he" ? "rtl" : "ltr";
+  header(); clearInterval(window._tick); clearInterval(window._poll);
+  const app = $("#app"); app.className = "view-" + v;
+  document.body.style.setProperty("--gc", k ? TEAMS[k].gc : "#18bfe8");
+  document.body.style.setProperty("--gcl", k ? TEAMS[k].gcl : "#eaf7fd");
+  ({ home: viewHome, machine: viewMachine, teams: viewTeams, team: viewTeam, wall: viewWall })[v](app, k);
+  window.scrollTo({ top: 0 });
 }
 
-function render(v){
-  document.querySelectorAll(".alrt,.qpop,.sendov").forEach(x=>x.remove());
-  header(); const app = $("#app"); app.className = "view-"+(v==="home"?"welcome":v);
-  document.body.style.setProperty("--gc", v==="team"?GUIDE[S.team].gc:"#18bfe8");
-  document.body.style.setProperty("--gcl", v==="team"?GUIDE[S.team].gcl:"#eaf7fd");
-  clearInterval(window._tick); clearInterval(window._poll);
-  ({home:viewHome, machine:viewMachine, timelines:viewTimelines, team:viewTeam, board:viewBoard})[v](app);
-  window.scrollTo({top:0});
-}
-
-/* ---------------- home ---------------- */
-function ticker(){
-  const t = "OpenAI’s AI agents under test ⚠️ Hugging Face reports an attack by unknown AI agents ⚠️ Who could have stopped it? ⚠️ ";
-  return `<div class="bn-head"><span class="bn-live"><i></i>Breaking news</span><div class="bn-tick"><span>${t+t}</span></div></div>`;
-}
-function viewHome(app){
+/* ---------------- home + time machine ---------------- */
+function viewHome(app) {
   app.innerHTML = `<section class="w-hero rw"><div class="w-hero-in"><div class="w-hero-txt">
-    <div class="w-kick">Machines, Out of Control · Live activity · 2 December 2026</div>
+    <div class="w-kick">${T("Machines, Out of Control · Live activity · 2 December 2026", "מכונות שיצאו משליטה · פעילות חיה · 2 בדצמבר 2026")}</div>
     <h1>Project REWIND</h1>
-    <p class="rw-lead">Four teams. Four timelines. One decision. The unit ended in the control room in July 2026. Today we go back even further.</p>
-    <div class="row"><button class="btn big" onclick="go('machine')">Start the time machine ${ARR}</button>
-      <button class="btn big glass" onclick="go('board')">The wall</button></div>
-  </div></div></section>
-  <div class="wrapc" style="padding:0 22px 40px">${ticker()}</div>`;
+    <p class="rw-lead">${T("Go back through the Hugging Face incident, then decide what happens next.", "חוזרים אחורה דרך אירוע Hugging Face, ואז מחליטים מה קורה הלאה.")}</p>
+    <div class="row"><button class="btn big" onclick="go('machine')">${T("Start the time machine", "הפעילו את מכונת הזמן")} ${ARR()}</button></div>
+  </div></div></section>`;
+}
+const fmt = d => `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+function runTM(from, to, land, after) {
+  const box = $("#tm"), out = box.querySelector(".tt-date"); out.textContent = fmt(from);
+  box.querySelector(".tt-ic").textContent = to > from ? "⏩" : "⏪";
+  const done = () => { out.textContent = land; box.classList.remove("warp"); after && after(); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { done(); return; }
+  box.classList.add("warp"); const t0 = performance.now(), D = 2200;
+  const step = n => { const q = Math.min(1, (n - t0) / D), e = 1 - Math.pow(1 - q, 3);
+    out.textContent = fmt(new Date(+from - (from - to) * e)); if (q < 1) requestAnimationFrame(step); else done(); };
+  requestAnimationFrame(step);
+}
+function hiredHTML() {
+  return `<div class="hired"><div class="hired-l"><div class="kicker">${T("Simulation · OpenAI · January 2027", "סימולציה · OpenAI · ינואר 2027")}</div><h2>${esc(tr(HIRED.h))}</h2><p>${esc(tr(HIRED.b))}</p></div>
+   <div class="hired-q"><div class="kicker">${T("The decision", "ההכרעה")}</div><b>${esc(tr(DILEMMA))}</b><small>${esc(tr(DILEMMA_NOTE))}</small></div></div>`;
+}
+function viewMachine(app) {
+  app.innerHTML = `<div class="wrapc"><div class="tm" id="tm"><img src="img/home.webp" alt=""><div class="tt-scan"></div>
+     <div class="tt-clock"><span class="tt-ic">⏪</span><span class="tt-lbl" id="tmL">${T("Rewinding through the incident", "מריצים אחורה את האירוע")}</span><bdi dir="ltr" class="tt-date"></bdi></div>
+     <div class="tm-txt" id="tmT"><h2>${T("May 2026: the first warning signs …", "מאי 2026: סימני האזהרה הראשונים …")}</h2><p>${T("The time machine runs back through the Hugging Face incident.", "מכונת הזמן חוזרת אחורה דרך אירוע Hugging Face.")}</p></div></div>
+   <div id="dil" style="opacity:.2;transition:opacity .6s">${hiredHTML()}</div>
+   <div class="row center" style="margin-top:20px"><button class="btn big" id="toT" style="opacity:.35" onclick="go('teams')">${T("Find your team", "מצאו את הצוות שלכם")} ${ARR()}</button></div></div>`;
+  runTM(new Date(2026, 11, 2), new Date(2026, 4, 12), "12.5.2026", () => setTimeout(() => {
+    $("#tmL").textContent = T("Jumping forward", "קופצים קדימה");
+    $("#tmT").innerHTML = `<h2>${T("January 2027: your first day at OpenAI", "ינואר 2027: היום הראשון שלכם ב-OpenAI")}</h2><p>${T("A hypothetical moment, one month from today.", "רגע היפותטי, חודש מהיום.")}</p>`;
+    runTM(new Date(2026, 4, 12), new Date(2027, 0, 15), "1.2027", () => { $("#tm").classList.add("arrived"); $("#dil").style.opacity = 1; $("#toT").style.opacity = 1; });
+  }, 1200));
 }
 
-/* ---------------- time machine ---------------- */
-function tmHTML(id, img, label, h2, p, splitHTML=""){
-  return `<div class="tm" id="${id}"><img src="${img}" alt=""><div class="tt-scan"></div>
-    <div class="tt-clock"><span class="tt-ic">⏪</span><span class="tt-lbl">${label}</span><bdi dir="ltr" class="tt-date"></bdi></div>
-    <div class="tm-txt"><h2>${h2}</h2><p>${p}</p>${splitHTML}</div></div>`;
-}
-function runTM(id, from, to, land, after){
-  const box = document.getElementById(id); if (!box) return; const out = box.querySelector(".tt-date");
-  const ic = box.querySelector(".tt-ic"); if (ic) ic.textContent = to>from ? "⏩" : "⏪";
-  out.textContent = fmt(from);
-  const done = () => { out.textContent = land; box.classList.remove("warp"); box.classList.add("arrived"); after && setTimeout(after, 1600); };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches){ done(); return; }
-  setTimeout(()=>{ box.classList.add("warp"); const t0 = performance.now(), D = 2400;
-    const step = n => { const k = Math.min(1,(n-t0)/D), e = 1-Math.pow(1-k,3); out.textContent = fmt(new Date(from-(from-to)*e));
-      if (k<1) requestAnimationFrame(step); else done(); };
-    requestAnimationFrame(step); }, 500);
-}
-function viewMachine(app){
-  const split = `<div class="split">${[1,2,3,4].map(k=>`<span><b>Timeline 0${k}</b>${DATES[k]} · ${esc(TEAMS[k].who)}</span>`).join("")}</div>`;
-  app.innerHTML = `<div class="wrapc">${tmHTML("tm0","img/home.webp","Travelling back in time","May 2026. Something is about to go wrong …","… and the time machine splits into four timelines.",split)}
-    <div class="row center" style="margin-top:22px"><button class="btn big" id="toT" style="opacity:.4" onclick="go('timelines')">Choose your timeline ${ARR}</button></div></div>`;
-  runTM("tm0", new Date(), new Date(2026,4,1), "May 2026", ()=>{ $("#toT").style.opacity=1; });
+/* ---------------- the four teams ---------------- */
+function viewTeams(app) {
+  app.innerHTML = `<div class="wrapc">${hiredHTML()}
+   <h2 style="margin:22px 0 4px">${T("Four teams. One decision.", "ארבעה צוותים. הכרעה אחת.")}</h2>
+   <p class="hint" style="font-size:17px;margin:0 0 14px">${T("Every team reads the same four exhibits, from a different position. Find your team.", "כל הצוותים קוראים את אותם ארבעה מיצגים, מעמדה אחרת. מצאו את הצוות שלכם.")}</p>
+   <div class="portals">${ORDER.map(k => { const t = TEAMS[k], g = GUIDES[k]; return `<button class="portal" style="--gc:${t.gc}" onclick="go('team${k}')">
+     <div class="ph"><img src="${t.img}" alt=""><span class="pt"><img src="${g.img}" alt=""></span></div><div class="pb"><span class="grole">${esc(tr(t.pos))}</span><h3>${esc(tr(t.name))}</h3>
+     <span class="go">${T("Enter with", "היכנסו עם")} ${esc(tr(g.name))} ${ARR()}</span></div></button>`; }).join("")}</div></div>`;
 }
 
-/* ---------------- timelines ---------------- */
-function viewTimelines(app){
-  app.innerHTML = `<div class="wrapc"><div class="kicker">Project REWIND</div><h2>Four timelines. Choose yours.</h2>
-   <p class="hint" style="font-size:17px">Each team lands at a different moment, with different evidence and its own dilemma. Everything ends up on one wall.</p>
-   <div class="tlmap"><div class="tlmap-in">${[1,2,3,4].map(k=>`<div class="tlnode" style="--gc:${GUIDE[k].gc}"><i></i><b>${DATES[k]}</b><small>${["Before","During","After","Hypothetical future"][k-1]}</small></div>`).join("")}</div></div>
-   <div class="portals">${[1,2,3,4].map(k=>{const t=TEAMS[k],g=GUIDE[k];return `<button class="portal" style="--gc:${g.gc}" onclick="go('team${k}')">
-     <div class="ph"><img src="${t.img}" alt=""><span class="pt"><img src="${g.img}" alt=""></span></div>
-     <div class="pb"><span class="grole">Timeline 0${k} · ${DATES[k]}</span><h3>${esc(t.who)}</h3>${t.hypo?'<span class="hypo">Hypothetical future</span>':''}
-     <p>${esc(t.mission)}</p><span class="go">Enter with ${esc(g.name)} ${ARR}</span></div></button>`;}).join("")}</div></div>`;
+/* ---------------- a team's page: everything on one page, the exhibits one after the other ---------------- */
+function exCard(e, i) {
+  let d = "";
+  if (e.bars) { const m = Math.max(...e.bars.map(x => x[1])) * 1.1; d += `<div class="xbars">${e.bars.map(x => `<div><span>${esc(x[0])}</span><i style="width:${(x[1] / m * 100).toFixed(0)}%"></i><b>${x[1]}</b></div>`).join("")}</div>`; }
+  if (e.tl) d += `<div class="xtl">${e.tl.map((x, j) => `<div class="${j === e.tl.length - 1 ? "hot" : ""}"><b>${esc(tr(x[0]))}</b><span>${esc(tr(x[1]))}</span></div>`).join("")}</div>`;
+  if (e.data) d += `<div class="xdata">${e.data.map(x => `<div><b>${esc(tr(x[0]))}</b><span>${esc(tr(x[1]))}</span></div>`).join("")}</div>`;
+  return `<article class="xcard${e.is ? " is" : ""}">
+    <div class="xl"><div class="xhead"><span class="xn">${i + 1}</span><span class="xk">${e.icon} ${T("Exhibit", "מיצג")} ${i + 1} · ${esc(tr(e.k))}</span></div>
+      <div class="xtop">${e.img ? `<img class="ximg" src="img/${e.img}.webp" alt="">` : ""}<div><div class="xfact"><bdi>${esc(tr(e.fact))}</bdi></div><div class="xsub">${esc(tr(e.factSub))}</div></div></div>
+      ${e.about ? `<p class="xabout">${esc(tr(e.about))}</p>` : ""}
+      <div class="xq">${esc(tr(e.q))}</div><div class="xsrc"><bdi dir="ltr">${esc(e.src)}</bdi></div></div>
+    <div class="xr">${d}</div></article>`;
 }
+function decRow(k, field, cur) {
+  return `<div class="kinds">${Object.keys(DECS).map(o => `<button class="kind ${cur === o ? "on" : ""}" onclick="pickD(${k},'${field}','${o}',this)">${esc(tr(DECS[o]))}</button>`).join("")}</div>`;
+}
+function linesHTML(k, key) {
+  const L = ((S.draft[k] || {}).L || {})[key] || [""];
+  return L.map((v, i) => `<div class="lrow"><span class="lb">•</span><textarea class="lin" rows="1" data-key="${key}" data-i="${i}" oninput="lineIn(${k},this)" placeholder="${T("Write here …", "כתבו כאן …")}">${esc(v)}</textarea>${L.length > 1 ? `<button class="lx" onclick="lineDel(${k},'${key}',${i})" aria-label="remove">×</button>` : ""}</div>`).join("")
+    + `<button class="addl" onclick="lineAdd(${k},'${key}')">+ ${T("Add a line", "הוספת שורה")}</button>`;
+}
+function secHTML(k, s) {
+  return `<div class="wsec"><div class="wsh"><b>${esc(tr(s.h))}</b>${s.opt ? `<span class="optag">${T("optional", "רשות")}</span>` : ""}</div><p class="wsp">${esc(tr(s.p))}</p><div id="sec_${s.key}">${linesHTML(k, s.key)}</div></div>`;
+}
+function viewTeam(app, k) {
+  const t = TEAMS[k], g = GUIDES[k], d = S.draft[k] || {}, ss = session(), r = d.rule || {}, ff = ss.alert || S.ff[k];
+  if (!S.start[k]) { S.start[k] = Date.now(); save(); }
+  const exOpts = sel => `<select class="exsel" data-sel="${sel}" onchange="draft(${k})">${[T("Exhibit …", "מיצג …"), ...EXS.map((e, i) => (i + 1) + " · " + tr(e.k))].map((o, i) => `<option value="${i}" ${(d[sel] || 0) == i ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  app.innerHTML = `<div class="wrapc team" style="--gc:${t.gc};--gcl:${t.gcl}">
+   <div class="thead"><img src="${t.img}" alt=""><div class="thead-t"><span class="grole">${esc(tr(t.pos))}</span><h1>${esc(tr(t.name))}</h1></div>
+     <div class="tstat"><span class="rw-chip"><span class="dot"></span><span id="clockT"></span></span></div></div>
+   <div class="blk dil"><div class="kicker">${esc(tr(HIRED.h))} · ${T("January 2027 · simulation", "ינואר 2027 · סימולציה")}</div><h2 style="margin:0 0 4px">${esc(tr(DILEMMA))}</h2><p class="hint" style="margin:0">${esc(tr(DILEMMA_NOTE))}</p></div>
+   <div class="say-row guide"><div class="spk"><span class="pt"><img src="${g.img}" alt=""></span><div class="spk-name">${esc(tr(g.name))}<small>${esc(tr(g.role))}</small></div></div>
+     <div class="bubble">${esc(tr(g.say))}<div class="brief2"><b>${esc(tr(t.expert))}</b> ${esc(tr(t.rec))}</div></div></div>
 
-/* ---------------- team ---------------- */
-function teamScenes(t){ return ["arrive", ...t.ex.map((_,i)=>"ex"+i), "discuss", "decide"]; }
-function viewTeam(app){
-  const k = S.team, t = TEAMS[k], g = GUIDE[k], sc = teamScenes(t), i = Math.min(S.scene||0, sc.length-1), cur = sc[i];
-  const dots = sc.map((_,j)=>`<i class="${j<i?'past':j===i?'now':''}"></i>`).join("");
-  let say = "", body = "";
-  if (cur==="arrive"){
-    say = LINES[k].arrive + ` Your mission: <strong>${esc(t.mission)}</strong>`;
-    body = tmHTML("tmT", t.img, t.dir==="fwd"?"Travelling forward in time":"Travelling back in time", esc(t.when+" · "+t.who), esc(t.arrive)) +
-      `<div class="blk" style="margin-top:18px"><div class="kicker">You hand in</div><h3 style="margin:0">${esc(t.handin)}</h3>
-       ${t.hypo?'<p class="hypo" style="margin-top:10px">Hypothetical future scenario</p>':''}</div>`;
-  } else if (cur.startsWith("ex")){
-    const n = +cur.slice(2), e = t.ex[n];
-    say = LINES[k].ex[n];
-    body = `<div class="blk exh"><h3><span class="exn">${n+1}</span>${esc(e.t)}${e.is?'<span class="istag">Information systems</span>':''}${e.fict?'<span class="istag fict">Hypothetical</span>':''}</h3>` +
-      (e.arch ? archHTML()+(e.think?`<div class="think"><b>🤔 Think about it</b>${esc(e.think)}</div>`:"") : exHTML(e)) + `</div>`;
-  } else if (cur==="discuss"){
-    const seen = S.qSeen||0;
-    say = `Now talk it through as a team. I’ll pop the questions up one at a time. There are no right answers, but you’ll need to defend yours.`;
-    body = `<div class="blk"><div class="row" style="margin-top:0"><button class="btn big" id="qbtn" onclick="popQ()">${seen<t.q.length?`Pop question ${seen+1} of ${t.q.length}`:"All questions are up"}</button>
-      <span class="hint">Your alert can arrive at any moment. Post your ideas to your section of the wall as you go.</span></div>
-      <ol class="qlist">${t.q.slice(0,seen).map(q=>`<li>${esc(q)}</li>`).join("")}</ol></div>`;
-  } else {
-    say = `Decision time. Write your team’s card. It gets pinned to the top of your section of the wall, and the class reads all four together at the end.`;
-    body = `<div class="blk"><div class="kicker">Your card</div><div class="tmpl">${esc(t.card)}</div>
-       <textarea class="cardt" id="cardt" placeholder="Write your team’s decision here …">${esc(S.cards[k]||"")}</textarea>
-       <div class="row"><button class="btn big" onclick="sendCard()">Pin it to our wall ${ARR}</button><button class="btn ghost" onclick="go('board')">Look at the wall</button></div>
-       <div id="sentBox">${S.sent&&S.sent[k]?`<div class="sent">✓ Pinned to your section of the wall. You can still edit it and pin it again.</div>`:""}</div></div>`;
-  }
-  app.innerHTML = `<div class="wrapc" style="--gc:${g.gc};--gcl:${g.gcl}">
-    <div class="scene-top"><div class="scene-title"><span class="pt"><img src="${g.img}" alt=""></span><b>${esc(t.when)}</b><span>· ${esc(t.who)}</span></div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="rw-chip" id="clock"><span class="dot"></span><span id="clockT">Ready</span></span><div class="rw-dots">${dots}</div></div></div>
-    <div class="say-row"><div class="spk"><span class="pt"><img src="${g.img}" alt=""></span><div class="spk-name">${esc(g.name)}<small>${esc(g.role)}</small></div></div>
-      <div class="bubble">${say}</div></div>
-    <div class="blocks">${body}</div>
-    <div class="nav"><button class="btn ghost" onclick="${i===0?"go('timelines')":"step(-1)"}">← ${i===0?"Timelines":"Back"}</button>
-      ${i<sc.length-1?`<button class="btn" onclick="step(1)">${i===0?(S.timerEnd?"Continue":"Enter the timeline · start "+INVEST_MIN+" min"):"Next"} ${ARR}</button>`:`<button class="btn" onclick="go('board')">The wall ${ARR}</button>`}</div></div>`;
-  if (i>0){ const fb=document.createElement('button'); fb.className='fab'; fb.innerHTML='＋ Post to our wall'; fb.onclick=()=>composer(k); app.appendChild(fb); }
-  if (cur==="arrive") runTM("tmT", new Date(2026,11,2), t.date, t.land);
-  if (cur==="ex3" && t.ex[3].arch) archInit();
-  startClock();
+   <h2 class="sech">1 · ${T("The four exhibits", "ארבעת המיצגים")} <small>${T("the same for every team · read them in order", "אותם מיצגים לכל הצוותים · קראו לפי הסדר")}</small></h2>
+   <div class="xstack">${EXS.map(exCard).join("")}</div>
+
+   <h2 class="sech">2 · ${T("Think and discuss", "חשבו ודונו")} <small>${T("discuss all three out loud · write your answer to one of them", "דונו בשלושתן בקול · כתבו תשובה לאחת מהן")}</small></h2>
+   <div class="blk thinkq"><div class="tpick">${t.think.map((q, i) => `<button class="tq ${d.tq === i ? "on" : ""}" onclick="pickT(${k},${i},this)"><span>${i + 1}</span>${esc(tr(q))}</button>`).join("")}</div>
+     <div class="tans" id="tAns" style="${d.tq == null ? "display:none" : ""}"><div class="wsp">${T("Your team’s answer to the question you picked:", "התשובה של הצוות לשאלה שבחרתם:")}</div><div id="sec_think">${linesHTML(k, "think")}</div></div></div>
+
+   <h2 class="sech">3 · ${T("Your team’s answer", "התשובה של הצוות")} <small>${T("short lines, one idea in each", "שורות קצרות, רעיון אחד בכל שורה")}</small></h2>
+   <div class="blk form">
+     <div class="wsec"><div class="wsh"><b>${T("Our decision", "ההחלטה שלנו")}</b></div>${decRow(k, "dec", d.dec)}
+       <input class="fin" id="f_cond" placeholder="${T("Only if … (your condition)", "רק אם … (התנאי שלכם)")}" value="${esc(d.cond || "")}" oninput="draft(${k})" style="${d.dec === "cond" ? "" : "display:none"}"></div>
+     <div class="wsec spec"><div class="wsh"><b>${esc(tr(SPEC_HEAD[k]))} …</b></div><p class="wsp">${esc(tr(t.spec))}</p><div id="sec_spec">${linesHTML(k, "spec")}</div></div>
+     ${secHTML(k, SECTIONS[0])}
+     <div class="wsec rule"><div class="wsh"><b>${T("Our recommendation: the rule Asimov was missing", "ההמלצה שלנו: החוק שחסר לאסימוב")}</b></div>
+       <p class="wsp">${esc(tr(t.rec))}</p>
+       <label class="rl">${T("What must happen?", "מה חייב לקרות?")}<input class="fin" id="f_what" placeholder="${T("e.g. No agent test may reach the internet without a human’s yes", "למשל: אף בדיקת סוכנים לא תגיע לאינטרנט בלי אישור של אדם")}" value="${esc(r.what || "")}" oninput="draft(${k})"></label>
+       <label class="rl">${T("Who is responsible?", "מי אחראי?")}<div class="kinds">${Object.keys(WHO).map(o => `<button class="kind sm ${r.who === o ? "on" : ""}" onclick="pickWho(${k},'${o}',this)">${esc(tr(WHO[o]))}</button>`).join("")}</div></label>
+       <label class="rl">${T("How do we check it’s done?", "איך בודקים שזה קורה?")}<input class="fin" id="f_check" placeholder="${T("e.g. An outside auditor tests the stop button every month", "למשל: מבקר חיצוני בודק את כפתור העצירה כל חודש")}" value="${esc(r.check || "")}" oninput="draft(${k})"></label></div>
+     <div class="row"><button class="btn big" onclick="submitTeam(${k},false)">${T("We’re done: post our answer", "סיימנו: פרסמו את התשובה")} ${ARR()}</button><span id="subMsg"></span></div>
+   </div>
+
+   <div id="ffBox">${ff ? ffHTML(k) : ""}</div>
+   <div class="blk wallstat" id="wallStat"></div></div>`;
+  autoGrow(); drawStat(k); startClock(k);
+  window._poll = setInterval(() => pull(() => { drawStat(k); if (session().alert) showFF(k); }), 4000);
 }
-function step(d){
-  const t = TEAMS[S.team];
-  if (d>0 && (S.scene||0)===0 && !S.timerEnd){ S.timerEnd = Date.now()+INVEST_MIN*60000; }
-  S.scene = Math.max(0, Math.min(teamScenes(t).length-1, (S.scene||0)+d)); save(); render("team");
+/* the flash-forward block and the "after" answer, with the opinion tracker */
+function ffHTML(k) {
+  const d = S.draft[k] || {}, rt = d.rule && d.rule.what ? d.rule.what : "";
+  return `<div class="alertin" id="ffTop"><div class="bn-head"><span class="bn-live"><i></i>${T("Flash-forward", "קפיצה קדימה")}</span><div class="bn-tick"><span>${esc(tr(ALERT.h))} ⚠️ ${esc(tr(ALERT.h))} ⚠️ ${esc(tr(ALERT.h))} ⚠️ </span></div></div>
+   <div class="ain"><div class="kicker" style="color:#c42359">${esc(tr(ALERT.when))}</div><h2>${esc(tr(ALERT.h))}</h2><p>${esc(tr(ALERT.b))}</p>${rt ? `<p class="arule">${T("Your rule:", "הכלל שלכם:")} <b>${esc(rt)}</b></p>` : ""}<p class="aq">${esc(tr(ALERT.q))}</p></div></div>
+   <div class="blk form after2">
+     <div class="wsec"><div class="wsh"><b>${T("Do you still stand by your decision?", "האם אתם עדיין עומדים מאחורי ההחלטה?")}</b></div><div class="was" id="wasLine"></div>${decRow(k, "dec2", d.dec2)}<div id="chgBadge"></div></div>
+     <div class="wsec"><div class="wsh"><b>${T("Why yes, or why not?", "למה כן, או למה לא?")}</b></div><div id="sec_fix">${linesHTML(k, "fix")}</div></div>
+     <div class="row"><button class="btn big" onclick="submitTeam(${k},true)">${T("Post our final answer", "פרסמו את התשובה הסופית")} ${ARR()}</button><span id="subMsg2"></span></div></div>`;
 }
-/* clock + alert */
-function startClock(){
-  const tick = () => {
-    const el = $("#clockT"), chip = $("#clock"); if (!el) return;
-    if (!S.timerEnd){ el.textContent = INVEST_MIN+":00 to investigate"; return; }
-    if (!S.alertDone){
-      const s = Math.max(0, Math.round((S.timerEnd-Date.now())/1000)); el.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} until your alert`;
-      if (s<=0) fireAlert();
-    } else {
-      const s = Math.max(0, Math.round((S.decideEnd-Date.now())/1000)); chip.classList.add("warn");
-      el.textContent = s>0 ? `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} to decide and send` : "Time to send your card";
-    }
-  };
-  tick(); window._tick = setInterval(tick, 500);
+function showFF(k) {
+  const b = $("#ffBox"); if (!b || b.innerHTML) return;
+  S.ff[k] = true; save(); b.innerHTML = ffHTML(k); autoGrow(); drawChange(k);
+  b.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-function flash(img, lbl, from, to, land, h2, p, after){
-  const ov = document.createElement("div"); ov.className = "sendov";
-  ov.innerHTML = tmHTML("tmF", img, lbl, h2, p); document.body.appendChild(ov);
-  runTM("tmF", from, to, land, ()=>{ ov.remove(); after&&after(); });
+function autoGrow() { document.querySelectorAll(".lin").forEach(x => { x.style.height = "auto"; x.style.height = x.scrollHeight + "px"; }); }
+function lineIn(k, el) {
+  const d = S.draft[k] = S.draft[k] || {}; d.L = d.L || {}; const a = d.L[el.dataset.key] = d.L[el.dataset.key] || [""];
+  a[+el.dataset.i] = el.value; save(); el.style.height = "auto"; el.style.height = el.scrollHeight + "px";
 }
-function fireAlert(){
-  if (S.alertDone || !S.team) return; const t = TEAMS[S.team], f = (typeof FLASH!=="undefined") ? FLASH[S.team] : null;
-  S.alertDone = true; S.decideEnd = Date.now()+DECIDE_MIN*60000; save();
-  if (f && !fireAlert._flashed){ fireAlert._flashed = true; clearInterval(window._tick);
-    flash(t.img, f.lbl, t.date, f.to, f.land, esc(f.land), "Something has changed …", ()=>{ fireAlert._flashed=false; showAlert(t); startClock(); }); return; }
-  showAlert(t);
+function lineAdd(k, key) { const d = S.draft[k] = S.draft[k] || {}; d.L = d.L || {}; (d.L[key] = d.L[key] || [""]).push(""); save();
+  $("#sec_" + key).innerHTML = linesHTML(k, key); autoGrow(); const all = document.querySelectorAll(`#sec_${key} .lin`); all[all.length - 1].focus(); }
+function lineDel(k, key, i) { const a = S.draft[k].L[key]; a.splice(i, 1); save(); $("#sec_" + key).innerHTML = linesHTML(k, key); autoGrow(); }
+function pickT(k, i, b) { document.querySelectorAll(".tq").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  S.draft[k] = Object.assign(S.draft[k] || {}, { tq: i }); save(); $("#tAns").style.display = ""; autoGrow(); }
+function pickD(k, field, o, b) {
+  b.parentNode.querySelectorAll(".kind").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  S.draft[k] = Object.assign(S.draft[k] || {}, { [field]: o });
+  if (field === "dec") $("#f_cond").style.display = o === "cond" ? "" : "none";
+  draft(k); drawChange(k);
 }
-function showAlert(t){
-  const d = document.createElement("div"); d.className = "alrt";
-  d.innerHTML = `<div class="box"><div class="bn-head"><span class="bn-live"><i></i>Alert</span><div class="bn-tick"><span>${esc(t.alert.h)} ⚠️ ${esc(t.alert.h)} ⚠️ </span></div></div>
-    <div class="in"><div class="kicker" style="color:#c42359">${esc(t.when)}</div><h2>${esc(t.alert.h)}</h2><p style="font-size:20px">${esc(t.alert.b)}</p>
-    ${t.alert.s?`<div class="srcl">📚 Source: ${esc(t.alert.s)}</div>`:""}
-    <p style="font-weight:800;font-size:19px;margin-top:16px">Does this change your answer? You have ${DECIDE_MIN} minutes to decide and write your card.</p>
-    <div class="row"><button class="btn big" id="alOk">Back to work ${ARR}</button></div></div></div>`;
-  document.body.appendChild(d);
-  d.querySelector("#alOk").onclick = () => { d.remove(); render("team"); };
+function pickWho(k, o, b) { b.parentNode.querySelectorAll(".kind").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  const d = S.draft[k] = S.draft[k] || {}; d.rule = Object.assign(d.rule || {}, { who: o }); draft(k); }
+function draft(k) {
+  const d = S.draft[k] = S.draft[k] || {}, v = id => ($(id) || {}).value;
+  if (!$("#f_what")) return;
+  d.cond = v("#f_cond") || ""; d.r1 = v("#f_r1") || ""; d.r2 = v("#f_r2") || "";
+  document.querySelectorAll(".exsel").forEach(x => d[x.dataset.sel] = +x.value);
+  d.rule = Object.assign(d.rule || {}, { what: v("#f_what") || "", check: v("#f_check") || "" }); save();
 }
-document.addEventListener("keydown", e => { if (e.altKey && (e.key==="a"||e.key==="A") && location.hash.startsWith("#team")){ if(!S.timerEnd){S.timerEnd=Date.now();} fireAlert(); } });
-/* question pop-ups */
-function popQ(){
-  const t = TEAMS[S.team], n = S.qSeen||0; if (n>=t.q.length) return;
-  const d = document.createElement("div"); d.className = "qpop";
-  d.innerHTML = `<div class="qcard"><div class="qn">Question ${n+1} of ${t.q.length}</div><h2>${esc(t.q[n])}</h2><div class="row"><button class="btn big" id="qOk">Discuss it ${ARR}</button></div></div>`;
-  document.body.appendChild(d);
-  d.querySelector("#qOk").onclick = () => { d.remove(); S.qSeen = n+1; save(); render("team"); };
+/* the opinion tracker: before → after, held or changed */
+function drawChange(k) {
+  const d = S.draft[k] || {}, w = $("#wasLine"), c = $("#chgBadge"); if (!w) return;
+  w.innerHTML = d.dec ? `${T("Before the flash-forward you decided:", "לפני הקפיצה קדימה החלטתם:")} <b>${esc(decTxt(d.dec, d.cond))}</b>` : "";
+  c.innerHTML = d.dec && d.dec2 ? (d.dec2 === d.dec ? `<span class="chg held">${T("Your decision held", "ההחלטה שלכם נשארה")}</span>` : `<span class="chg moved">${T("Your decision changed", "ההחלטה שלכם השתנתה")}: ${esc(tr(DECS[d.dec]))} ${ARR()} ${esc(tr(DECS[d.dec2]))}</span>`) : "";
 }
-/* send through time */
-function sendCard(){
-  const k = +S.team, txt = ($("#cardt").value||"").trim(); if (!txt){ $("#cardt").focus(); return; }
-  S.cards[k] = txt; S.sent = S.sent||{}; S.sent[k] = true;
-  S.wall = S.wall.filter(p=>!(p.team==k && p.kind==="card" && p.local)); save();
-  postWall(k, "card", txt); S.wall[S.wall.length-1].local = true; save();
-  flash("img/board.webp", "Back to the present", TEAMS[k].date, new Date(2026,11,2), "2.12.2026", "Pinned to your wall", "Back to 2 December 2026. The class will read all four sections together.", ()=>render("team"));
+function submitTeam(k, final) {
+  draft(k); const d = S.draft[k], m = $(final ? "#subMsg2" : "#subMsg"), L = d.L || {}, clean = a => (a || []).map(x => x.trim()).filter(Boolean);
+  if (!d.dec) { m.innerHTML = `<span class="hint err">${T("Choose your decision first.", "בחרו קודם החלטה.")}</span>`; return; }
+  if (!(d.rule.what || "").trim()) { m.innerHTML = `<span class="hint err">${T("Write what your rule says must happen.", "כתבו מה הכלל שלכם אומר שחייב לקרות.")}</span>`; return; }
+  if (final && !d.dec2) { m.innerHTML = `<span class="hint err">${T("Choose your decision now.", "בחרו את ההחלטה שלכם עכשיו.")}</span>`; return; }
+  send("submit", k, JSON.stringify({ dec: d.dec, cond: d.cond, dec2: final ? d.dec2 : "", final: !!final, rule: d.rule,
+    spec: clean(L.spec), arg: clean(L.arg), tq: d.tq, think: clean(L.think), fix: clean(L.fix) }));
+  m.innerHTML = `<span class="sentok">✓ ${final ? T("Final answer posted.", "התשובה הסופית פורסמה.") : T("Posted.", "פורסם.")}</span>`;
+  drawStat(k); if (!final) showFF(k);
 }
-/* exhibit renderer, in the unit's block styles */
-function exHTML(e){
-  let h = "";
-  if (e.img) h += `<img class="scene-img" src="img/${e.img}.webp" alt="">`;
-  if (e.lead) h += `<p class="lead2">${esc(e.lead)}</p>`;
-  if (e.quote) h += `<blockquote class="q2${e.fict?' fict':''}">“${esc(e.quote)}”<cite>${esc(e.who||"")}</cite></blockquote>`;
-  if (e.keys) h += `<div class="stats keys">${e.keys.map(k=>`<div class="stat"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("")}</div>`;
-  if (e.tl) h += `<div class="tl2">${e.tl.map(x=>`<div class="tl2-i"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("")}</div>`;
-  if (e.path) h += `<div class="apath" style="max-width:640px">${e.path.map((x,i)=>`${i?'<div class="alink">↓</div>':''}<div class="anode ${i===e.path.length-1?'target reached':(i?'reached':'')}">${esc(x[0])}${x[1]?` <small style="font-weight:700;color:var(--muted)">· ${esc(x[1])}</small>`:''}</div>`).join("")}</div>`;
-  if (e.bars){ const b=e.bars; h += `<h4 class="bt-t" style="clear:both">📊 ${esc(b.title)}</h4><div class="dbars">${b.items.map(x=>`<div class="dbar"><span class="dl">${esc(x[0])}</span><span class="dt"><i style="width:${(x[1]/b.max*100).toFixed(1)}%"></i></span><span class="dv">${x[1]}${b.unit||""}</span></div>`).join("")}</div>`; }
-  if (e.gov) h += `<div class="gov2">${e.gov.map(g=>`<div class="gv"><div><b>${esc(g[0])}</b><span class="st st${['Law in force','Bill, not law','Guidelines','Guidance'].indexOf(g[1])}">${esc(g[1])}</span></div><p>${esc(g[2])}</p></div>`).join("")}</div>`;
-  if (e.ladder) h += `<h4 class="bt-t">🇮🇱 Israel’s Cyber Directorate, 8 October 2026: four levels of trust</h4><div class="ladder">${e.ladder.map((x,i)=>`<div class="lv lv${i}"><span>${i+1}</span>${esc(x)}</div>`).join("")}</div>`;
-  if (e.list) h += `<div class="slist" style="clear:both">${e.list.map(x=>`<div class="sli"><div><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div></div>`).join("")}</div>`;
-  if (e.note) h += `<div class="note" style="clear:both;margin-top:14px">${esc(e.note)}</div>`;
-  if (e.src) h += `<div class="srcl">📚 Source: ${esc(e.src)}</div>`;
-  if (e.think) h += `<div class="think"><b>🤔 Think about it</b>${esc(e.think)}</div>`;
-  return h + `<div style="clear:both"></div>`;
+function drawStat(k) {
+  const ss = session(), el = $("#wallStat"); if (!el) return;
+  el.innerHTML = `<div class="kicker">${T("The wall", "הקיר")}</div>
+   <div class="wsg">${ORDER.map(j => `<span class="ws ${ss.sub[j] && ss.sub[j].final ? "ok" : ""}" style="--gc:${TEAMS[j].gc}">${ss.sub[j] && ss.sub[j].final ? "✓" : "…"} ${esc(tr(TEAMS[j].name))}</span>`).join("")}</div>
+   ${ss.open ? `<div class="row"><button class="btn" onclick="go('wall')">${T("Open the wall", "פתחו את הקיר")} ${ARR()}</button></div>`
+             : `<p class="hint" style="margin-top:10px">${T(`The wall opens when all four teams have posted their final answer (${ss.posted} of 4 so far).`, `הקיר נפתח כשכל ארבעת הצוותים פרסמו תשובה סופית (${ss.posted} מתוך 4 עד עכשיו).`)}</p>`}`;
 }
-/* switchboard */
-function archHTML(){
-  return `<p style="margin:4px 0 16px">A classroom model of the real attack path. Switch safeguards on and see where the agents get stopped.</p><div class="board-sw" id="arch">
-   <div class="rw-swl">${[["priv","Least privilege","Each program gets only the access its task needs"],["net","Network isolation","The test cannot reach shared servers or the internet"],["appr","Human approval","Any action outside the test needs a person’s yes"],["mon","Independent monitoring","A separate system watches and raises alarms"],["off","Independent off switch","One the agents cannot reach or change"]]
-     .map(([id,h,s])=>`<label class="rw-sw"><input type="checkbox" data-s="${id}"><span class="rw-tog"></span><span>${h}<small>${s}</small></span></label>`).join("")}</div>
-   <div><div class="apath" id="apath"></div><div class="ares" id="ares"></div>
-   <p class="hint" style="margin-top:10px">Choosing safeguards here does not prove that a real system is secure.</p></div></div>`;
+function startClock(k) {
+  const tick = () => { const el = $("#clockT"); if (!el) return;
+    const s = Math.max(0, Math.round((S.start[k] + WORK_MIN * 60000 - Date.now()) / 1000));
+    el.textContent = s > 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} ${T("left", "נותרו")}` : T("Time to post", "הזמן לפרסם");
+    if (Date.now() - S.start[k] > ALERT_MIN * 60000) showFF(k); };
+  tick(); window._tick = setInterval(tick, 1000);
 }
-function archInit(){
-  const steps = [["Test sandboxes",""],["Shared package server","net"],["Administrator access on the server","priv"],["The internet","net appr"],["Exposed Hugging Face credentials","priv"],["Hugging Face production systems","appr"]];
-  const names = {priv:"least privilege",net:"network isolation",appr:"human approval"};
+document.addEventListener("keydown", e => { if (e.altKey && (e.key === "a" || e.key === "A")) { const m = location.hash.match(/team(\d)/); if (m) showFF(+m[1]); } });
+
+/* ---------------- the wall: Human Control Protocol ---------------- */
+function lst(title, a, cls) { return a && a.length ? `<div class="wans ${cls || ""}"><small>${title}</small>${a.map(esc).join("<br>")}</div>` : ""; }
+function viewWall(app) {
   const draw = () => {
-    const on = {}; document.querySelectorAll("#arch input").forEach(x=>on[x.dataset.s]=x.checked);
-    let html = "", cut = -1;
-    steps.forEach((s,i)=>{
-      if (i>0){ const by = s[1].split(" ").filter(x=>on[x]); const c = cut<0 && by.length; if (c) cut = i;
-        html += `<div class="alink ${c?'cut':''}">${c?'⛔ stopped by '+by.map(x=>names[x]).join(" + "):'↓'}</div>`; }
-      const reached = cut<0 || i<cut;
-      html += `<div class="anode ${i===steps.length-1?'target':''} ${reached?(i===0?'':'reached'):'safe'}">${s[0]}</div>`;
-    });
-    $("#apath").innerHTML = html;
-    let r = cut>=0 ? `Path closed before step ${cut+1}.` : "The agents reach Hugging Face.";
-    if (on.mon && on.off) r += " Monitoring spots the unusual activity, and the independent off switch stops the run.";
-    else if (on.mon) r += " Monitoring raises the alarm, but nobody outside the run can stop it.";
-    else if (on.off) r += " There is an off switch, but nothing tells anyone to press it.";
-    const a = $("#ares"); a.textContent = r; a.className = "ares " + (cut>=0 || (on.mon&&on.off) ? "good" : "bad");
+    const ss = session(), changed = ORDER.filter(k => ss.sub[k] && ss.sub[k].dec2 && ss.sub[k].dec2 !== ss.sub[k].dec).length;
+    const cols = ORDER.map(k => { const t = TEAMS[k], p = ss.sub[k];
+      const body = !p || !p.final ? `<div class="await">${p ? T("Working on the flash-forward …", "עובדים על הקפיצה קדימה …") : T("Awaiting team submission …", "ממתינים לצוות …")}</div>`
+        : !ss.open ? `<div class="await ok">✓ ${T("Posted. Hidden until all four teams have posted.", "פורסם. מוסתר עד שכל ארבעת הצוותים יפרסמו.")}</div>`
+        : `<div class="wdec">${esc(decTxt(p.dec, p.cond))}</div>
+           <div class="wchg ${p.dec2 !== p.dec ? "moved" : ""}">${T("After March 2027:", "אחרי מרץ 2027:")} <b>${esc(tr(DECS[p.dec2]))}</b> · ${p.dec2 !== p.dec ? T("changed", "השתנתה") : T("held", "נשארה")}</div>
+           ${lst(tr(SPEC_HEAD[k]), p.spec)}${lst(tr(SECTIONS[0].h), p.arg)}${lst(T("After March 2027: why", "אחרי מרץ 2027: למה"), p.fix, "after")}
+           <div class="wrule">📜 ${ruleLines(p.rule).map(esc).join("<br>")}</div>`;
+      return `<section class="wcol" style="--gc:${t.gc};--gcl:${t.gcl}"><div class="wch"><span class="pt"><img src="${GUIDES[k].img}" alt=""></span><b>${esc(tr(t.name))}</b><small>${esc(tr(t.pos))}</small>
+        ${ss.open && p && p.final ? `<button class="presbtn" onclick="presentTeam(${k})">🎤 ${T("Present", "הצגה")}</button>` : ""}</div>${body}</section>`; }).join("");
+    const rules = ORDER.filter(k => ss.sub[k] && ss.sub[k].final).map(k => `<li style="--gc:${TEAMS[k].gc}"><b>${esc(tr(TEAMS[k].name))}</b>${ruleLines(ss.sub[k].rule).map(esc).join(" · ")}</li>`).join("");
+    app.innerHTML = `<div class="bhead"><div><div class="kicker">${T("Back to 2 December 2026 · the wall", "חזרה ל-2 בדצמבר 2026 · הקיר")}</div><h1>${T("Human Control Protocol", "אמנת השליטה האנושית")}</h1>
+        <p class="hint" style="font-size:17px;margin:0">${esc(tr(DILEMMA))}</p></div>
+        <div class="lect"><button class="btn small ghost" onclick="send('alert',0);toast('${T("Flash-forward sent to every team", "הקפיצה קדימה נשלחה לכל הצוותים")}')">⚡ ${T("Send the flash-forward to all", "שלחו קפיצה קדימה לכולם")}</button>
+        ${ss.open ? "" : `<button class="btn small ghost" onclick="send('open',0);render('wall')">${T("Open the wall now", "פתחו את הקיר עכשיו")}</button>`}
+        <button class="btn small ghost" onclick="if(confirm('${T("Start a new session? The wall will be empty.", "להתחיל סבב חדש? הקיר יתרוקן.")}')){send('reset',0);render('wall')}">${T("New session", "סבב חדש")}</button></div></div>
+      ${ss.open ? `<div class="tally">${T(`${changed} of 4 teams changed their decision after the flash-forward`, `${changed} מתוך 4 צוותים שינו את ההחלטה אחרי הקפיצה קדימה`)}</div>` : `<div class="lockbar">🔒 ${T(`The wall opens when all four teams have posted · ${ss.posted} of 4`, `הקיר נפתח כשכל ארבעת הצוותים פרסמו · ${ss.posted} מתוך 4`)}</div>`}
+      <div class="wcols">${cols}</div>
+      ${ss.open ? `<div class="blk proto"><div class="kicker">${T("The four rules Asimov was missing · our Human Control Protocol", "ארבעת החוקים שחסרו לאסימוב · אמנת השליטה האנושית שלנו")}</div><ol class="rules">${rules}</ol>
+        <div class="closingq"><b>${T("To think about", "לחשוב על")}</b>${esc(tr(CLOSING_Q))}</div></div>` : ""}
+      <p class="hint" style="margin-top:14px">${CONFIG.ENDPOINT ? T("🟢 Live: posts from the team laptops appear here every few seconds.", "🟢 חי: פרסומים מהמחשבים של הצוותים מופיעים כאן כל כמה שניות.") : T("Offline mode: only posts made on this computer appear. Connect the backend to link the team laptops.", "מצב לא מקוון: מופיעים רק פרסומים מהמחשב הזה. חברו את השרת כדי לקשר את המחשבים של הצוותים.")}</p>`;
   };
-  document.querySelectorAll("#arch input").forEach(x=>x.onchange=draw); draw();
+  draw(); pull(draw); window._poll = setInterval(() => pull(draw), 4000);
 }
-
-/* ---------------- the wall (Padlet-style, one section per group) ---------------- */
-const KINDS = {idea:["💡","Idea"], question:["❓","Question"], decision:["✅","Decision"], card:["📌","Our card"]};
-S.wall = S.wall || [];
-function postWall(team, kind, text){
-  const p = {team:+team, kind, text, ts:Date.now(), id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
-  S.wall.push(p); save();
-  if (CONFIG.ENDPOINT) fetch(CONFIG.ENDPOINT, {method:"POST", body: JSON.stringify(p)}).catch(()=>{});
-}
-function pullWall(cb){
-  if (!CONFIG.ENDPOINT){ cb&&cb(); return; }
-  fetch(CONFIG.ENDPOINT+"?t="+Date.now()).then(r=>r.json()).then(d=>{
-    const have = new Set(S.wall.map(p=>p.id));
-    (d.posts||[]).forEach(p=>{ if (p.id && !have.has(p.id)) S.wall.push(p); });
-    (d.posts||[]).filter(p=>p.kind==="card").forEach(p=>{ S.cards[p.team] = p.text; });
-    save(); cb&&cb(); }).catch(()=>cb&&cb());
-}
-function pullCards(cb){ pullWall(cb); }
-function composer(team){
-  const d = document.createElement("div"); d.className = "qpop";
-  d.innerHTML = `<div class="qcard" style="--gc:${GUIDE[team].gc}"><div class="qn">Post to your section of the wall · ${esc(TEAMS[team].who)}</div>
-    <div class="kinds">${["idea","question","decision"].map((k,i)=>`<button class="kind ${i===0?'on':''}" data-k="${k}">${KINDS[k][0]} ${KINDS[k][1]}</button>`).join("")}</div>
-    <textarea class="cardt" id="wtxt" placeholder="One idea per post …"></textarea>
-    <div class="row"><button class="btn big" id="wOk">Post it ${ARR}</button><button class="btn ghost" id="wNo">Cancel</button></div></div>`;
-  document.body.appendChild(d); let kind = "idea";
-  d.querySelectorAll(".kind").forEach(b=>b.onclick=()=>{ d.querySelectorAll(".kind").forEach(x=>x.classList.remove("on")); b.classList.add("on"); kind=b.dataset.k; });
-  d.querySelector("#wNo").onclick = () => d.remove();
-  d.querySelector("#wOk").onclick = () => { const t = d.querySelector("#wtxt").value.trim(); if (!t) return; postWall(team, kind, t); d.remove(); toast("Posted to the wall"); if(location.hash==="#board") render("board"); };
-  setTimeout(()=>d.querySelector("#wtxt").focus(), 50);
-}
-function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2200); }
-function postHTML(p, own){
-  const k = KINDS[p.kind]||KINDS.idea, tm = new Date(p.ts||Date.now());
-  return `<div class="post ${p.kind==='card'?'pin':''}"><div class="pk">${k[0]} ${k[1]}</div><div class="ptx">${esc(p.text)}</div>
-    <div class="pf"><span>${String(tm.getHours()).padStart(2,"0")}:${String(tm.getMinutes()).padStart(2,"0")}</span>${own?`<button class="pdel" onclick="delPost('${p.id}')">Remove</button>`:""}</div></div>`;
-}
-function present(k){
-  document.querySelectorAll(".presov").forEach(x=>x.remove());
-  const g=GUIDE[k], mine=S.wall.filter(p=>p.team==k), card=mine.filter(p=>p.kind==="card").slice(-1)[0], rest=mine.filter(p=>p.kind!=="card");
-  const d=document.createElement("div"); d.className="presov"; d.style.setProperty("--gc",g.gc); d.style.setProperty("--gcl",g.gcl);
-  d.innerHTML=`<div class="presbox"><div class="presh"><span class="pt"><img src="${g.img}" alt=""></span><div><div class="kicker">Who is presenting now? · ${DATES[k]}</div><h2>${esc(TEAMS[k].who)}</h2></div>
-    <div class="presnav"><button class="btn ghost small" ${k>1?"":"disabled"} onclick="present(${k-1})">← Previous</button><button class="btn ghost small" ${k<4?"":"disabled"} onclick="present(${k+1})">Next →</button><button class="btn small" onclick="this.closest('.presov').remove()">Close</button></div></div>
-    <div class="prescard">${card?`<div class="pk">📌 Our card</div><div class="pbig">${esc(card.text)}</div>`:`<div class="empty">No card pinned yet.</div>`}</div>
-    <div class="presposts">${rest.map(p=>`<div class="post"><div class="pk">${(KINDS[p.kind]||KINDS.idea).join(" ")}</div><div class="ptx">${esc(p.text)}</div></div>`).join("")}</div></div>`;
+function presentTeam(k) {
+  const t = TEAMS[k], p = session().sub[k]; if (!p) return;
+  const d = document.createElement("div"); d.className = "presov"; d.style.setProperty("--gc", t.gc); d.style.setProperty("--gcl", t.gcl);
+  d.innerHTML = `<div class="presbox"><div class="presh"><span class="pt"><img src="${GUIDES[k].img}" alt=""></span><div><div class="kicker">${T("Presenting now", "מציגים עכשיו")} · ${esc(tr(t.pos))}</div><h2>${esc(tr(t.name))}</h2></div>
+    <button class="btn small" style="margin-inline-start:auto" onclick="this.closest('.presov').remove()">${T("Close", "סגירה")}</button></div>
+    <div class="prescard"><div class="pbig">${esc(decTxt(p.dec, p.cond))} <span class="pchg">${ARR()} ${T("after March 2027:", "אחרי מרץ 2027:")} ${esc(tr(DECS[p.dec2] || {}))}</span></div></div>
+    <div class="presposts">${[[tr(SPEC_HEAD[k]), p.spec], [tr(SECTIONS[0].h), p.arg], [p.tq != null ? tr(t.think[p.tq]) : "", p.think], [T("After March 2027: why", "אחרי מרץ 2027: למה"), p.fix]]
+      .filter(x => x[1] && x[1].length).map(x => `<div class="post"><div class="pq">${esc(x[0])}</div><div class="ptx">${x[1].map(esc).join("<br>")}</div></div>`).join("")}</div>
+    <div class="prescard rulec">📜 ${ruleLines(p.rule).map(esc).join("<br>")}</div></div>`;
   document.body.appendChild(d);
 }
-function delPost(id){ S.wall = S.wall.filter(p=>p.id!==id); save(); render("board"); }
-function viewBoard(app){
-  const heads = {1:"When research must stop",2:"The first 30 minutes",3:"The controls we build in",4:"The three requirements"};
-  const draw = () => {
-    app.innerHTML = `<div class="bhead"><div><div class="kicker">Back to 2 December 2026 · the wall</div><h1>The Human Control Protocol</h1></div></div>
-     <div class="chain">${[1,2,3,4].map(k=>`<span class="cl" style="--gc:${GUIDE[k].gc}">${DATES[k]} · ${esc(TEAMS[k].who)}</span>${k<4?'<b class="carr">→</b>':""}`).join("")}</div>
-     <div class="rb-cols">${[1,2,3,4].map(k=>{const g=GUIDE[k], mine=S.wall.filter(p=>p.team==k), allc=mine.filter(p=>p.kind==="card"), cards=mine.filter(p=>p.kind==="card").slice(-1), rest=mine.filter(p=>p.kind!=="card").sort((a,b)=>b.ts-a.ts);
-       return `<section class="rb-col" style="--gc:${g.gc};--gcl:${g.gcl}">
-       <div class="rb-colh"><span class="pt"><img src="${g.img}" alt=""></span><div><b>${esc(TEAMS[k].who)}</b><small>${DATES[k]} · ${heads[k]}</small></div><button class="presbtn" onclick="present(${k})">🎤 Present</button><span class="cnt">${mine.length-Math.max(0,allc.length-1)}</span></div>
-       <button class="addbtn" onclick="composer(${k})">＋ Add a post</button>
-       ${cards.concat(rest).map(p=>postHTML(p,true)).join("") || `<div class="empty">Nothing here yet. Posts from ${esc(TEAMS[k].who)} appear here.</div>`}</section>`;}).join("")}</div>
-     <div class="bfoot"><span>${CONFIG.ENDPOINT?"🟢 Live: posts from the four team laptops appear here every few seconds.":"Offline mode: add posts here by hand, or connect the backend so the team laptops post directly."}</span>
-       <button class="btn small ghost" onclick="if(confirm('Clear the whole wall?')){S.wall=[];save();render('board');}">Clear the wall</button></div>`;
-  };
-  draw(); if (CONFIG.ENDPOINT){ pullWall(draw); window._poll = setInterval(()=>pullWall(draw), 5000); }
-}
+function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
 
-/* ambient sparkles, as in the unit */
-(function(){ if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; const box=document.createElement("div"); box.className="amb"; const cols=["#18bfe8","#8e7cf2","#ef5b93","#ffc83d"];
-  for (let i=0;i<16;i++){ const s=document.createElement("i"); s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;background:${cols[i%4]};animation-delay:${(Math.random()*8).toFixed(1)}s;animation-duration:${(6+Math.random()*6).toFixed(1)}s`; box.appendChild(s); }
-  document.body.appendChild(box); })();
 route();
