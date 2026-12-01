@@ -83,8 +83,7 @@ const SPEC_HEAD = {1:{en:'As testing specialists, we suggest',he:'כמומחים
 /* The same three questions for every team, answered from the team's own side. {as} is replaced by the team's role. */
 const SHARED_Q = [
  {en:'Was this a technical failure or a human failure? Why, from your side, {as}?', he:'האם זה היה כשל טכני או כשל אנושי? למה, מהצד שלכם, {as}?'},
- {en:'Who do you think is responsible, and why?', he:'מי לדעתכם אחראי, ולמה?'},
- {en:'One rebuild already failed. What would convince you that a new safeguard works, not just that it exists?', he:'בנייה מחדש אחת כבר נכשלה. מה ישכנע אתכם שאמצעי הגנה חדש עובד, ולא רק שהוא קיים?'}];
+ {en:'Who do you think is responsible, and why?', he:'מי לדעתכם אחראי, ולמה?'},];
 
 const OA = 'OpenAI (26 Aug 2026), The Hugging Face incident and the road ahead';
 const EXS = [

@@ -113,7 +113,7 @@ function viewTeams(app) {
   app.innerHTML = `<div class="wrapc" style="padding-top:28px">
    <h2 style="margin:0 0 18px">${T("Find your team", "מצאו את הצוות שלכם")}</h2>
    <div class="portals">${ORDER.map(k => { const t = TEAMS[k], g = GUIDES[k]; return `<button class="portal" style="--gc:${t.gc}" onclick="go('team${k}')">
-     <div class="ph"><img src="${t.img}" alt=""><span class="pt"><img src="${g.img}" alt=""></span></div><div class="pb"><span class="grole">${esc(tr(t.pos))}</span><h3>${esc(tr(t.name))}</h3>
+     <div class="ph"><img src="${t.img}" alt=""><span class="pt"><img src="${g.img}" alt=""></span></div><div class="pb"><h3>${esc(tr(t.name))}</h3>
      <span class="go">${T("Enter with", "היכנסו עם")} ${esc(tr(g.name))} ${ARR()}</span></div></button>`; }).join("")}</div></div>`;
 }
 
@@ -252,7 +252,7 @@ function submitTeam(k, final) {
   if (!(d.rule.what || "").trim()) { m.innerHTML = `<span class="hint err">${T("Write what your rule says must happen.", "כתבו מה הכלל שלכם אומר שחייב לקרות.")}</span>`; return; }
   if (final && !d.dec2) { m.innerHTML = `<span class="hint err">${T("Choose your decision now.", "בחרו את ההחלטה שלכם עכשיו.")}</span>`; return; }
   send("submit", k, JSON.stringify({ dec: d.dec, cond: d.cond, dec2: final ? d.dec2 : "", final: !!final, rule: d.rule,
-    q: [0, 1, 2].map(i => clean(L["q" + i])), spec: clean(L.spec), arg: clean(L.arg), fix: clean(L.fix) }));
+    q: [0, 1].map(i => clean(L["q" + i])), spec: clean(L.spec), arg: clean(L.arg), fix: clean(L.fix) }));
   m.innerHTML = `<span class="sentok">✓ ${final ? T("Final answer posted.", "התשובה הסופית פורסמה.") : T("Posted.", "פורסם.")}</span>`;
   drawStat(k); if (!final) setTimeout(() => showFF(k), 1200);
 }
