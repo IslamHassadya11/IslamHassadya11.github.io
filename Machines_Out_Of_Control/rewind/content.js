@@ -1,7 +1,7 @@
 /* Project REWIND · content, English and Hebrew. Everyone has just been hired at OpenAI.
    One dilemma, four teams, the same four exhibits (one fact each, Ofer’s template). */
 const HIRED = {
- h:{en:'Congratulations, you’ve been hired.', he:'מזל טוב, התקבלתם לעבודה.'},
+ h:{en:'You’ve been hired.', he:'התקבלתם לעבודה.'},
  b:{en:'Welcome to OpenAI. It’s January 2027, and starting today you work in one of four teams. Management wants to resume agent testing with a new, more capable model, the next one after the agents that broke into Hugging Face last summer. Before anything restarts, every team must give its answer.',
     he:'ברוכים הבאים ל‑OpenAI. זה ינואר 2027, ומהיום אתם עובדים באחד מארבעה צוותים. ההנהלה רוצה לחדש את בדיקות הסוכנים עם מודל חדש וחזק יותר, הבא אחרי הסוכנים שפרצו ל‑Hugging Face בקיץ שעבר. לפני שמשהו מתחיל מחדש, כל צוות חייב לתת תשובה.'}
 };
