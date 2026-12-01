@@ -5,8 +5,8 @@ const HIRED = {
  b:{en:'Welcome to OpenAI. It’s January 2027, and starting today you work in one of four teams. Management wants to resume agent testing with a new, more capable model, the next one after the agents that broke into Hugging Face last summer. Before anything restarts, every team must give its answer.',
     he:'ברוכים הבאים ל‑OpenAI. זה ינואר 2027, ומהיום אתם עובדים באחד מארבעה צוותים. ההנהלה רוצה לחדש את בדיקות הסוכנים עם מודל חדש וחזק יותר, הבא אחרי הסוכנים שפרצו ל‑Hugging Face בקיץ שעבר. לפני שמשהו מתחיל מחדש, כל צוות חייב לתת תשובה.'}
 };
-const DILEMMA = {en:'You are OpenAI’s engineers. Should the agent testing resume with the new, more capable model?',
-                 he:'אתם המהנדסים של OpenAI. האם לחדש את בדיקות הסוכנים עם המודל החדש והחזק יותר?'};
+const DILEMMA = {en:'Four teams, one decision: should OpenAI resume agent testing with the new, more capable model?',
+                 he:'ארבעה צוותים, הכרעה אחת: האם OpenAI צריכה לחדש את בדיקות הסוכנים עם המודל החדש והחזק יותר?'};
 const DILEMMA_NOTE = {en:'January 2027 is a hypothetical moment. Everything in the exhibits really happened, May to August 2026.',
                       he:'ינואר 2027 הוא רגע היפותטי. כל מה שבמיצגים קרה באמת, מאי עד אוגוסט 2026.'};
 const CLOSING_Q = {en:'Did your decision change when the responsibility became yours? And does a more capable AI have to mean less control, or does it depend on the decisions we make while building it?',

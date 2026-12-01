@@ -172,9 +172,9 @@ function viewTeam(app, k) {
   app.innerHTML = `<div class="wrapc team" style="--gc:${t.gc};--gcl:${t.gcl}">
    <div class="thead"><img src="${t.img}" alt=""><div class="thead-t"><span class="grole">${esc(tr(t.pos))}</span><h1>${esc(tr(t.name))}</h1></div>
      <div class="tstat"><span class="rw-chip"><span class="dot"></span><span id="clockT"></span></span></div></div>
-   <div class="blk dil"><div class="kicker">${T("OpenAI · January 2027 · simulation", "OpenAI · ינואר 2027 · סימולציה")}</div><h2 style="margin:0 0 4px">${esc(tr(DILEMMA))}</h2><p class="hint" style="margin:0">${esc(tr(DILEMMA_NOTE))}</p></div>
+   <div class="blk dil"><div class="kicker">${T("OpenAI · January 2027 · simulation", "OpenAI · ינואר 2027 · סימולציה")}</div><h2 style="margin:0 0 4px">${esc(tr(DILEMMA))}</h2></div>
    <div class="say-row guide"><div class="spk"><span class="pt"><img src="${g.img}" alt=""></span><div class="spk-name">${esc(tr(g.name))}<small>${esc(tr(g.role))}</small></div></div>
-     <div class="bubble">${esc(tr(g.say))}<div class="brief2"><b>${esc(tr(t.expert))}</b> ${esc(tr(t.rec))}</div><button class="morebtn" onclick="moreEx(${k})">👉 ${T("Click me for more exhibits", "לחצו עליי למיצגים נוספים")}</button></div></div>
+     <div class="bubble">${esc(tr(g.say))}<button class="morebtn" onclick="moreEx(${k})">👉 ${T("Click me for more exhibits", "לחצו עליי למיצגים נוספים")}</button></div></div>
 
    <h2 class="sech">1 · ${T("The four exhibits", "ארבעת המיצגים")} <small>${T("the same for every team · read them in order", "אותם מיצגים לכל הצוותים · קראו לפי הסדר")}</small></h2>
    <div class="xstack">${EXS.map(exCard).join("")}</div>
