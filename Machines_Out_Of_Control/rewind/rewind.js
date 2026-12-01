@@ -19,7 +19,7 @@ const DECS = { resume: {en:"Resume", he:"לחדש"}, cond: {en:"Resume only if �
 const WHO = { dev: {en:"Developers", he:"המפתחים"}, sec: {en:"Security team", he:"צוות האבטחה"}, mgmt: {en:"Management", he:"ההנהלה"},
               aud: {en:"An independent auditor", he:"מבקר חיצוני ועצמאי"}, all: {en:"Shared", he:"אחריות משותפת"} };
 const decTxt = (d, c) => !d ? "" : d === "cond" ? T("Resume only if ", "לחדש רק אם ") + (c || "…") : tr(DECS[d]);
-const ruleLines = r => r && r.what ? [r.what, T("Responsible: ", "אחראי: ") + (r.who ? tr(WHO[r.who]) : "—"), T("We’ll know it works when: ", "נדע שזה עובד כש: ") + (r.check || "—")] : [];
+const ruleLines = r => r && r.what ? [r.what, T("We’ll know it works when: ", "נדע שזה עובד כש: ") + (r.check || "—")] : [];
 
 /* the answer sections, in the style of a short worksheet: a heading, a prompt, short lines */
 const SECTIONS = [
@@ -93,38 +93,24 @@ function hiredHTML() {
 }
 function viewHome(app) { viewMachine(app); }
 function viewMachine(app) {
-  const t = T("OpenAI’s AI agents under test ⚠️ Hugging Face reports an attack by unknown AI agents ⚠️ Who could have stopped it? ⚠️ ",
-              "סוכני AI במבחן של OpenAI ⚠️ Hugging Face מדווחת על מתקפה של סוכני AI לא מזוהים ⚠️ מי היה יכול לעצור את זה? ⚠️ ");
   app.innerHTML = `<div class="wrapc home2">
-   <section class="hero2"><div class="hero2-txt">
+   <div class="cliff card tt" id="tm"><img src="img/hero.webp" alt=""><div class="tt-scan" aria-hidden="true"></div>
+     <div class="tt-clock"><span class="tt-ic">⏩</span><span class="tt-lbl">${T("Travelling in time", "נוסעים בזמן")}</span><bdi dir="ltr" class="tt-date">${fmt(new Date())}</bdi></div>
+     <div class="cliff-txt"><p>${T("January 2027. You’ve been hired at OpenAI.", "ינואר 2027. התקבלתם לעבודה ב‑OpenAI.")}</p></div></div>
+   <section class="hero2" id="hero2"><div class="hero2-txt">
      <div class="w-kick">${T("Machines, Out of Control · Live activity · 2 December 2026", "מכונות שיצאו משליטה · פעילות חיה · 2 בדצמבר 2026")}</div>
      <h1>Project REWIND</h1>
-     <p>${T("Go back through the Hugging Face incident, then decide what happens next.", "חוזרים אחורה דרך אירוע Hugging Face, ואז מחליטים מה קורה הלאה.")}</p>
-     <button class="btn big" onclick="document.getElementById('tm').scrollIntoView({behavior:'smooth',block:'center'})">${T("Start the time machine", "הפעילו את מכונת הזמן")} ${ARR()}</button>
-   </div></section>
-   <div class="bn-head"><span class="bn-live"><i></i>${T("Breaking news", "חדשות מתפרצות")}</span><div class="bn-tick"><span>${esc(t + t)}</span></div></div>
-   <div class="cliff card tt" id="tm"><img src="img/hero.webp" alt=""><div class="tt-scan" aria-hidden="true"></div>
-     <div class="tt-clock"><span class="tt-ic">⏪</span><span class="tt-lbl" id="tmL">${T("Travelling back in time", "חוזרים בזמן")}</span><bdi dir="ltr" class="tt-date">${fmt(new Date())}</bdi></div>
-     <div class="cliff-txt"><p id="tmT">${T("May 2026. The first warning signs at OpenAI’s test lab …", "מאי 2026. סימני האזהרה הראשונים במעבדת הבדיקות של OpenAI …")}</p></div></div>
-   <div id="dil" style="opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s">${hiredHTML()}
-     <div class="row center" style="margin-top:28px"><button class="btn big" onclick="go('teams')">${T("Find your team", "מצאו את הצוות שלכם")} ${ARR()}</button></div></div></div>`;
+     <p>${T("Four teams. One decision.", "ארבעה צוותים. הכרעה אחת.")}</p>
+     <button class="btn big" onclick="go('teams')">${T("Find your team", "מצאו את הצוות שלכם")}</button>
+   </div></section></div>`;
   const box = $("#tm");
-  const showHired = () => { const d = $("#dil"); if (d) { d.style.opacity = 1; d.style.transform = "none"; } };
-  const run = () => runTM(new Date(), new Date(2026, 4, 12), "12.5.2026", () => { box.classList.add("arrived"); setTimeout(() => {
-    if (!document.body.contains(box)) return;
-    box.classList.remove("arrived");
-    $("#tmL").textContent = T("Jumping forward", "קופצים קדימה");
-    $("#tmT").textContent = T("January 2027. Congratulations: it’s your first day at OpenAI.", "ינואר 2027. מזל טוב: זה היום הראשון שלכם ב‑OpenAI.");
-    runTM(new Date(2026, 4, 12), new Date(2027, 0, 15), "1.2027", () => { box.classList.add("arrived"); setTimeout(showHired, 500); });
-  }, 2600); });
-  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(run, 300); } }, { threshold: .5 }); io.observe(box);
+  setTimeout(() => runTM(new Date(), new Date(2027, 0, 15), "1.2027", () => box.classList.add("arrived")), 600);
 }
 
 /* ---------------- the four teams ---------------- */
 function viewTeams(app) {
-  app.innerHTML = `<div class="wrapc">${hiredHTML()}
-   <h2 style="margin:22px 0 4px">${T("Four teams. One decision.", "ארבעה צוותים. הכרעה אחת.")}</h2>
-   <p class="hint" style="font-size:17px;margin:0 0 14px">${T("Every team reads the same four exhibits, from a different position. Find your team.", "כל הצוותים קוראים את אותם ארבעה מיצגים, מעמדה אחרת. מצאו את הצוות שלכם.")}</p>
+  app.innerHTML = `<div class="wrapc" style="padding-top:28px">
+   <h2 style="margin:0 0 18px">${T("Find your team", "מצאו את הצוות שלכם")}</h2>
    <div class="portals">${ORDER.map(k => { const t = TEAMS[k], g = GUIDES[k]; return `<button class="portal" style="--gc:${t.gc}" onclick="go('team${k}')">
      <div class="ph"><img src="${t.img}" alt=""><span class="pt"><img src="${g.img}" alt=""></span></div><div class="pb"><span class="grole">${esc(tr(t.pos))}</span><h3>${esc(tr(t.name))}</h3>
      <span class="go">${T("Enter with", "היכנסו עם")} ${esc(tr(g.name))} ${ARR()}</span></div></button>`; }).join("")}</div></div>`;
@@ -185,7 +171,7 @@ function viewTeam(app, k) {
   app.innerHTML = `<div class="wrapc team" style="--gc:${t.gc};--gcl:${t.gcl}">
    <div class="thead"><img src="${t.img}" alt=""><div class="thead-t"><span class="grole">${esc(tr(t.pos))}</span><h1>${esc(tr(t.name))}</h1></div>
      <div class="tstat"><span class="rw-chip"><span class="dot"></span><span id="clockT"></span></span></div></div>
-   <div class="blk dil"><div class="kicker">${esc(tr(HIRED.h))} · ${T("January 2027 · simulation", "ינואר 2027 · סימולציה")}</div><h2 style="margin:0 0 4px">${esc(tr(DILEMMA))}</h2><p class="hint" style="margin:0">${esc(tr(DILEMMA_NOTE))}</p></div>
+   <div class="blk dil"><div class="kicker">${T("OpenAI · January 2027 · simulation", "OpenAI · ינואר 2027 · סימולציה")}</div><h2 style="margin:0 0 4px">${esc(tr(DILEMMA))}</h2><p class="hint" style="margin:0">${esc(tr(DILEMMA_NOTE))}</p></div>
    <div class="say-row guide"><div class="spk"><span class="pt"><img src="${g.img}" alt=""></span><div class="spk-name">${esc(tr(g.name))}<small>${esc(tr(g.role))}</small></div></div>
      <div class="bubble">${esc(tr(g.say))}<div class="brief2"><b>${esc(tr(t.expert))}</b> ${esc(tr(t.rec))}</div><button class="morebtn" onclick="moreEx(${k})">👉 ${T("Click me for more exhibits", "לחצו עליי למיצגים נוספים")}</button></div></div>
 
@@ -199,14 +185,12 @@ function viewTeam(app, k) {
    <div class="blk form">
      <div class="wsec"><div class="wsh"><b>${T("Our decision", "ההחלטה שלנו")}</b></div>${decRow(k, "dec", d.dec)}
        <input class="fin" id="f_cond" placeholder="${T("Only if … (your condition)", "רק אם … (התנאי שלכם)")}" value="${esc(d.cond || "")}" oninput="draft(${k})" style="${d.dec === "cond" ? "" : "display:none"}"></div>
-     <div class="wsec spec"><div class="wsh"><b>${esc(tr(SPEC_HEAD[k]))} …</b></div><p class="wsp">${esc(tr(t.spec))}</p><div id="sec_spec">${linesHTML(k, "spec")}</div></div>
-     ${secHTML(k, SECTIONS[0])}
+     <div class="wsec spec"><div class="wsh"><b>${esc(tr(SPEC_HEAD[k]))} …</b></div><p class="wsp">${esc(tr(t.spec))} <b>${T("Back it with one exhibit: name it and say what it shows.", "בססו את זה על מיצג אחד: ציינו אותו ואמרו מה הוא מראה.")}</b></p><div id="sec_spec">${linesHTML(k, "spec")}</div></div>
    </div>
    <h2 class="sech">4 · ${T("The rule Asimov was missing", "החוק שחסר לאסימוב")} <small>${T("your team’s recommendation", "ההמלצה של הצוות")}</small></h2>
    <div class="blk form">
      <div class="wsec rule"><div class="wsh"><b>${T("Asimov’s three laws did not stop the agents. Write the rule your team would add.", "שלושת החוקים של אסימוב לא עצרו את הסוכנים. כתבו את החוק שהצוות שלכם היה מוסיף.")}</b></div>
        <label class="rl">${T("What must happen?", "מה חייב לקרות?")}<input class="fin" id="f_what" placeholder="${T("e.g. No agent test may reach the internet without a human’s yes", "למשל: אף בדיקת סוכנים לא תגיע לאינטרנט בלי אישור של אדם")}" value="${esc(r.what || "")}" oninput="draft(${k})"></label>
-       <label class="rl">${T("Who is responsible?", "מי אחראי?")}<div class="kinds">${Object.keys(WHO).map(o => `<button class="kind sm ${r.who === o ? "on" : ""}" onclick="pickWho(${k},'${o}',this)">${esc(tr(WHO[o]))}</button>`).join("")}</div></label>
        <label class="rl">${T("How will we know it works?", "איך נדע שזה עובד?")}<input class="fin" id="f_check" placeholder="${T("e.g. An auditor tests the stop button monthly, and no test reaches the internet unapproved", "למשל: מבקר בודק את כפתור העצירה כל חודש, ואף בדיקה לא מגיעה לאינטרנט בלי אישור")}" value="${esc(r.check || "")}" oninput="draft(${k})"></label></div>
      <div class="row"><button class="btn big" onclick="submitTeam(${k},false)">${T("We’re done: post to the wall", "סיימנו: פרסמו לקיר")} ${ARR()}</button><span id="subMsg"></span></div>
    </div>
@@ -298,7 +282,7 @@ function viewWall(app) {
         : `<div class="wdec">${esc(decTxt(p.dec, p.cond))}</div>
            ${p.dec2 ? `<div class="wchg ${p.dec2 !== p.dec ? "moved" : ""}">${T("After March 2027:", "אחרי מרץ 2027:")} <b>${esc(tr(DECS[p.dec2]))}</b> · ${p.dec2 !== p.dec ? T("changed", "השתנתה") : T("held", "נשארה")}</div>` : ""}
            ${lst(T("Technical or human failure?", "כשל טכני או אנושי?"), (p.q || [])[0])}
-           ${lst(tr(SPEC_HEAD[k]), p.spec)}${lst(tr(SECTIONS[0].h), p.arg)}${lst(T("After March 2027: why", "אחרי מרץ 2027: למה"), p.fix, "after")}
+           ${lst(tr(SPEC_HEAD[k]), p.spec)}${lst(T("After March 2027: why", "אחרי מרץ 2027: למה"), p.fix, "after")}
            <div class="wrule">📜 ${ruleLines(p.rule).map(esc).join("<br>")}</div>`;
       return `<section class="wcol" style="--gc:${t.gc};--gcl:${t.gcl}"><div class="wch"><span class="pt"><img src="${GUIDES[k].img}" alt=""></span><b>${esc(tr(t.name))}</b><small>${esc(tr(t.pos))}</small>
         ${ss.open && p ? `<button class="presbtn" onclick="presentTeam(${k})">🎤 ${T("Present", "הצגה")}</button>` : ""}</div>${body}</section>`; }).join("");
@@ -322,7 +306,7 @@ function presentTeam(k) {
   d.innerHTML = `<div class="presbox"><div class="presh"><span class="pt"><img src="${GUIDES[k].img}" alt=""></span><div><div class="kicker">${T("Presenting now", "מציגים עכשיו")} · ${esc(tr(t.pos))}</div><h2>${esc(tr(t.name))}</h2></div>
     <button class="btn small" style="margin-inline-start:auto" onclick="this.closest('.presov').remove()">${T("Close", "סגירה")}</button></div>
     <div class="prescard"><div class="pbig">${esc(decTxt(p.dec, p.cond))} ${p.dec2 ? `<span class="pchg">${ARR()} ${T("after March 2027:", "אחרי מרץ 2027:")} ${esc(tr(DECS[p.dec2]))}</span>` : ""}</div></div>
-    <div class="presposts">${[...SHARED_Q.map((q, i) => [tr(q).replace("{as}", tr(t.as)), (p.q || [])[i]]), [tr(SPEC_HEAD[k]), p.spec], [tr(SECTIONS[0].h), p.arg], [T("After March 2027: why", "אחרי מרץ 2027: למה"), p.fix]]
+    <div class="presposts">${[...SHARED_Q.map((q, i) => [tr(q).replace("{as}", tr(t.as)), (p.q || [])[i]]), [tr(SPEC_HEAD[k]), p.spec], [T("After March 2027: why", "אחרי מרץ 2027: למה"), p.fix]]
       .filter(x => x[1] && x[1].length).map(x => `<div class="post"><div class="pq">${esc(x[0])}</div><div class="ptx">${x[1].map(esc).join("<br>")}</div></div>`).join("")}</div>
     <div class="prescard rulec">📜 ${ruleLines(p.rule).map(esc).join("<br>")}</div></div>`;
   document.body.appendChild(d);
