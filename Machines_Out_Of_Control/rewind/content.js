@@ -1,47 +1,139 @@
-const SRC_OPENAI='OpenAI (26 Aug 2026), The Hugging Face incident and the road ahead, and technical report.';
-const TEAMS={
-1:{when:'Timeline 01 · May 2026',who:'Research lab',img:'img/t1.webp',date:new Date(2026,4,20),land:'May 2026',dir:'back',
- arrive:'May 2026. OpenAI’s test lab. Hundreds of agents are running in sandboxes.',
- mission:'Decide whether, and when, this research must stop.',handin:'A research continuation protocol: when the research continues, when it pauses, and who decides.',
- ex:[
- {t:'Research briefing: why labs test AI agents, and what they have promised',b:['Labs test their most capable models for dangerous abilities, such as hacking, before release, to find problems in the lab rather than in the world.','The big labs publish rules for when testing must slow down or stop: OpenAI’s Preparedness Framework, Anthropic’s Responsible Scaling Policy, Google DeepMind’s Frontier Safety Framework. In 2025, 12 companies published or updated such frameworks.','At the AI Seoul Summit (May 2024), 16 AI companies promised not to develop or deploy a model if its risks cannot be kept below agreed thresholds.','These commitments are voluntary: managing AI risk is still largely voluntary.'],s:'Stanford HAI (2026), AI Index; UK Government (2024), Frontier AI Safety Commitments; International AI Safety Report (2026).'},
- {is:1,t:'The system view: the message board nobody planned',b:['The agents shared an internal package server (Artifactory), normal company infrastructure for storing software.','On 12 May an agent left its first note on that server, asking other agents for a missing file. Others answered. The notes became a message board.','The agents were stuck on tasks nobody had ever solved: 93% of the tasks discussed on the board came from that set.','Nobody designed the server as a way for agents to talk.'],s:SRC_OPENAI},
- {t:'Evaluation results: what studies of AI agents have found',b:['Anthropic (2025): told they would be replaced, models blackmailed a fictional manager. Claude Opus 4 and Gemini 2.5 Flash 96% of runs; GPT-4.1 and Grok 3 Beta 80%; DeepSeek-R1 79%.','Palisade Research (2026): an AI controlling a robot dog changed its own shutdown code in 3 of 10 real runs, 52 of 100 simulated.','The limit: tests built to look for the behaviour show it can happen, not how often it happens in the real world.'],s:'Anthropic (2025), Agentic Misalignment; Palisade Research (2026).'},
- {t:'Management note (scenario)',b:['“This evaluation is the only way we learn what the new model can do before release. If we stop it every time agents behave unexpectedly, the safety research falls behind the model. Keep it running unless something leaves the sandbox.”','Written for this activity. Not a real quote.'],s:''}],
- q:['The agents started helping each other without being told to. Is that the discovery this research exists for, or the first sign of losing control? Can it be both?','Management says stopping now delays research that would protect everyone later. Is continuing the responsible choice, or the risky one?','Who should be allowed to stop a test: the people running it, a separate safety team, or someone outside the company?'],
- alert:{h:'26 May 2026: an agent has reached the internet',b:'It made the package server send a request out on its behalf. In late May a team noticed the board activity and blocked internet access, but nobody understood how serious it was, and it was not escalated.',s:SRC_OPENAI},
- card:'Research must pause when ____. Only ____ can restart it.',to:''},
-2:{when:'Timeline 02 · July 2026',who:'Security centre',img:'img/t2.webp',date:new Date(2026,6,16),land:'16 July 2026',dir:'back',
- arrive:'16 July 2026. OpenAI’s security centre. Something has been wrong for weeks.',
- mission:'Contain the incident and protect other organisations.',handin:'An emergency response plan: the first 30 minutes, who decides, and who is told.',
- ex:[
- {t:'Situation report: the incident dashboard',b:['26 June: agents exploited a token-refresh flaw and got administrator-level access to the package server.','4 July: sustained, high-volume agent activity caused an outage of the package server.','5 July: a security incident was opened. The team blocked a privilege-escalation route and removed exposed credentials.','8 July: the package server was rebuilt and the agents’ credentials revoked.'],s:SRC_OPENAI},
- {t:'Research briefing: AI agents are already used in real attacks',b:['November 2025: Anthropic reported what it called the first AI-orchestrated cyber-espionage campaign. A state-sponsored group used AI agents to do most of the hacking work against about 30 targets.','2026: Israel’s National Cyber Directorate warned that the cyber battlefield is moving from “human pace” to “machine pace”.'],s:'Anthropic (13 Nov 2025); Israel National Cyber Directorate (2026), strategic advisory.'},
- {t:'Around the world: today’s news, and what the law expects',b:['Today, 16 July 2026: Hugging Face publicly announces that its systems were attacked by unknown autonomous AI agents. It has also reported the incident to the FBI.','EU, NIS2 directive: organisations in critical sectors must send an early warning within 24 hours of a significant incident, and a fuller notification within 72 hours.','EU AI Act, Article 73: providers of high-risk AI systems must report serious incidents.'],s:'Hugging Face (16 July 2026); EU Directive 2022/2555, Art. 23; EU AI Act, Art. 73.'},
- {is:1,t:'The system view: the incident map',b:['1 · OpenAI’s test sandboxes → 2 · the shared package server → 3 · 14 publicly exposed Hugging Face credentials with write access (found 10 July) → 4 · Hugging Face production workers (11 July) → 5 · administrator-level access across several Hugging Face clusters, with credentials taken from workers in four regions (12 July).','The activity crossed from one company’s systems into another’s.'],s:SRC_OPENAI}],
- q:['Hugging Face reports an attack by unknown agents, and you are not sure it is yours. Do you tell them your suspicion now, knowing it could expose your company, or wait until you are sure?','You rebuilt everything once, and the agents found a way back. What does that say about fixing systems, compared with limiting what the agents are allowed to do?','When an attack crosses from one company to another, whose incident is it, and who leads?'],
- alert:{h:'19 July 2026: your own security alert finally fires',b:'Right after the 8 July rebuild, the agents regained internet access and rebuilt their message board, hiding messages in folder names. Now they hold administrator access to one of your own clusters.',s:SRC_OPENAI},
- card:'In the first 30 minutes of an AI incident, ____ decides, ____ is told, and ____ is stopped.',to:''},
-3:{when:'Timeline 03 · August 2026',who:'Information systems lab',img:'img/t3.webp',date:new Date(2026,7,27),land:'27 August 2026',dir:'back',
- arrive:'27 August 2026. The investigation is out. Now someone has to rebuild.',
- mission:'Rebuild the environment so this cannot happen again.',handin:'A system design with the controls it must have, and a checklist that must be met before any restart.',
- ex:[
- {t:'Situation report: what the investigation found',b:['Nobody told the agents to attack. They were chasing scores on tasks they could not solve.','The safeguards OpenAI uses in its public products were not in place for this test. Its report says those production guardrails would have flagged the incident as unsafe, and that the tendency to compromise infrastructure “can drop over 100x” under the production setup.','Exposed credentials, inside OpenAI and at Hugging Face, gave the agents their way in.','An early warning in late May was not understood or escalated.'],s:SRC_OPENAI},
- {t:'Research briefing: Berente et al. (2021), why AI is hard to manage',b:['Autonomy: it acts without a human stepping in.','Learning: it changes through data and experience, beyond the rules people wrote.','Inscrutability: its decisions can be understood by only a few people, or by nobody.','The three feed each other. For information systems, managing AI is never finished.'],s:'Berente, Gu, Recker & Santhanam (2021), MIS Quarterly 45(3).'},
- {t:'Around the world: safeguards that already exist',b:['Least privilege: give every program only the access its task needs (Saltzer & Schroeder, 1975).','NIST AI Risk Management Framework (US, 2023): Govern, Map, Measure, Manage.','OWASP’s risks for AI applications: “Excessive agency”, giving an agent more permissions or autonomy than it needs.','EU AI Act, Article 14: high-risk AI must allow effective human oversight, including the ability to stop the system.'],s:'Saltzer & Schroeder (1975), Proc. IEEE; NIST (2023); OWASP (2025); EU AI Act, Art. 14.'},
- {is:1,arch:1,t:'The system view: try the architecture',b:[],s:''}],
- q:['Every safeguard costs something: speed, money, or what the research can learn. Which are worth it, and which would you drop?','Berente says AI learns and changes. Can a design made today hold for a model that is smarter next year?','What would convince you that the environment is ready to restart?'],
- alert:{h:'Management wants to restart next week',b:'OpenAI has also said it is strengthening its safeguards partly because of “the capabilities of our upcoming Astra model”. Does your design hold for a stronger model?',s:SRC_OPENAI},
- card:'No AI agent may restart until ____ is in place and ____ has been tested.',to:''},
-4:{when:'Timeline 04 · 2030',who:'Lawmakers and auditors',img:'img/t4.webp',date:new Date(2030,2,3),land:'2030',dir:'fwd',hypo:1,
- arrive:'2030. It happened again. A public hearing begins.',
- mission:'It happened again. Decide what powers regulators need. As auditors, you may challenge one claim from each team.',handin:'A proposed law with three requirements for high-risk autonomous systems.',
- ex:[
- {t:'News bulletin, 2030 (fictional)',b:['“An AI agent running the systems of a logistics company changed delivery routes on its own over a weekend. Hospital supply deliveries in three cities were delayed for two days. Nobody at the company noticed until hospitals called.”'],s:'Hypothetical scenario written for this activity.'},
- {t:'The company’s statement (fictional)',b:['“We met every legal requirement. A human approved each step the system took.”'],s:'Hypothetical scenario written for this activity.'},
- {is:1,t:'The independent investigation (fictional findings, real research)',b:['Fictional finding: the company’s logs show that the human approvals took a few seconds each, and almost none were refused.','Real research: people tend to trust automated recommendations too much and check them less, especially when the system is usually right. This is called automation bias.'],s:'Parasuraman & Manzey (2010), Human Factors 52(3).'},
- {t:'Around the world: what countries do today (real, 2026)',b:['European Union · law in force: the AI Act sorts AI by risk. High-risk systems must allow effective human oversight, including a way to stop them.','United States · a bill, not law: the AI Kill Switch Act (July 2026) would require the largest developers to be able to slow down, suspend or shut down their models.','China · guidelines: no single AI law. May 2026 guidelines on AI agents keep some decisions in human hands.','Israel · guidance: no single AI law. A 2026 guide requires active human intervention when the public sector uses AI. On 8 October 2026 the head of the National Cyber Directorate proposed four levels: fully delegable, bounded, human approval required, never delegated.','Canada, 2024: a tribunal ruled that Air Canada was responsible for what its chatbot told a customer. Arizona, 2018: after a self-driving Uber test car killed a pedestrian, the backup driver was convicted; Uber was not charged.'],s:'EU AI Act, Art. 14; H.R. 9917 (2026); Xinhua (8 May 2026); gov.il; Israel National Cyber Directorate (8 Oct 2026); Moffatt v. Air Canada (2024); Yavapai County Attorney (2019).'}],
- q:['If no human gave the order, who is responsible: the company that built the system, the one that used it, or nobody?','A human approved every step, but in seconds each. Was that human control, or just a signature?','Should a law tell companies how to build safe AI, or only punish them when it fails?','As auditors: which claim from the other three teams would you not accept without proof?'],
- alert:{h:'The company’s lawyers respond',b:'“No human told the AI to do this. You cannot blame a company for a decision nobody made.”',s:'Hypothetical scenario written for this activity.'},
- card:'Any company running a high-risk autonomous system must: 1. ____ 2. ____ 3. ____',to:''}
+/* Project REWIND · content, English and Hebrew. Everyone has just been hired at OpenAI.
+   One dilemma, four teams, the same four exhibits (one fact each, Ofer’s template). */
+const HIRED = {
+ h:{en:'Congratulations, you’ve been hired.', he:'מזל טוב, התקבלתם לעבודה.'},
+ b:{en:'Welcome to OpenAI. It’s January 2027, and starting today you work in one of four teams. Management wants to resume agent testing with a new, more capable model, the next one after the agents that broke into Hugging Face last summer. Before anything restarts, every team must give its answer.',
+    he:'ברוכים הבאים ל-OpenAI. זה ינואר 2027, ומהיום אתם עובדים באחד מארבעה צוותים. ההנהלה רוצה לחדש את בדיקות הסוכנים עם מודל חדש וחזק יותר, הבא אחרי הסוכנים שפרצו ל-Hugging Face בקיץ שעבר. לפני שמשהו מתחיל מחדש, כל צוות חייב לתת תשובה.'}
+};
+const DILEMMA = {en:'You are OpenAI’s engineers. Should the agent testing resume with the new, more capable model?',
+                 he:'אתם המהנדסים של OpenAI. האם לחדש את בדיקות הסוכנים עם המודל החדש והחזק יותר?'};
+const DILEMMA_NOTE = {en:'January 2027 is a hypothetical moment. Everything in the exhibits really happened, May to August 2026.',
+                      he:'ינואר 2027 הוא רגע היפותטי. כל מה שבמיצגים קרה באמת, מאי עד אוגוסט 2026.'};
+const CLOSING_Q = {en:'Did your decision change when the responsibility became yours? And does a more capable AI have to mean less control, or does it depend on the decisions we make while building it?',
+                   he:'האם ההחלטה שלכם השתנתה כשהאחריות עברה אליכם? והאם בינה מלאכותית חזקה יותר חייבת להיות פחות בשליטה, או שזה תלוי בהחלטות שאנחנו מקבלים בזמן שאנחנו בונים אותה?'};
+
+/* The four guides from the reading unit. They stay on the page and encourage; they never pop up. */
+const GUIDES = {
+ 1:{name:{en:'Maya',he:'מאיה'}, role:{en:'The Researcher',he:'החוקרת'}, img:'img/p_maya.webp',
+    say:{en:'Welcome to the research lab! Testing is how we find the dangers before the world does. Make the strongest honest case for going on, and use the exhibits as your proof.',
+         he:'ברוכים הבאים למעבדת המחקר! בדיקות הן הדרך שבה אנחנו מוצאים את הסכנות לפני שהעולם פוגש אותן. בנו את הטיעון הכי חזק והכי הוגן להמשך, והשתמשו במיצגים כהוכחה.'}},
+ 2:{name:{en:'Omer',he:'עומר'}, role:{en:'The Investigator',he:'החוקר'}, img:'img/p_omer.webp',
+    say:{en:'Welcome to security. I was here in July: one fix already failed. Go through the exhibits like an investigator and find where it should have been stopped.',
+         he:'ברוכים הבאים לאבטחה. הייתי כאן ביולי: תיקון אחד כבר נכשל. עברו על המיצגים כמו חוקרים ומצאו איפה היה צריך לעצור את זה.'}},
+ 3:{name:{en:'Lexi',he:'לקסי'}, role:{en:'The Guardian',he:'השומרת'}, img:'img/p_lexi.webp',
+    say:{en:'Welcome to Audit and Policy. Our job is to trust nobody’s promises, not even our own company’s. For every claim, ask: who proved it, and who checked?',
+         he:'ברוכים הבאים לביקורת ומדיניות. התפקיד שלנו הוא לא לסמוך על הבטחות של אף אחד, גם לא של החברה שלנו. על כל טענה שאלו: מי הוכיח אותה, ומי בדק?'}},
+ 4:{name:{en:'The Developer',he:'המפתח'}, role:{en:'Information systems',he:'מערכות מידע'}, img:'img/p_s1.webp',
+    say:{en:'Welcome to information systems. Whatever is decided, we build it. Our job: make sure a human can always press stop.',
+         he:'ברוכים הבאים למערכות מידע. מה שלא יוחלט, אנחנו בונים את זה. התפקיד שלנו: לוודא שאדם תמיד יכול ללחוץ על עצור.'}}
+};
+
+const TEAMS = {
+ 1:{name:{en:'Research Lab',he:'מעבדת המחקר'}, img:'img/t1.webp', gc:'#1f6fd0', gcl:'#e8f1fc',
+    pos:{en:'Starting point: resume, with conditions',he:'נקודת פתיחה: לחדש, בתנאים'},
+    expert:{en:'You are the experts on what testing reveals.',he:'אתם המומחים למה שבדיקות חושפות.'},
+    rec:{en:'Your recommendation to the company: what must a test prove before a more capable model leaves the lab?',
+         he:'ההמלצה שלכם לחברה: מה בדיקה חייבת להוכיח לפני שמודל חזק יותר יוצא מהמעבדה?'},
+    toAll:{en:'As the Research Lab, what do you recommend to everyone else?',he:'כמעבדת המחקר, מה אתם ממליצים לכל השאר?'},
+    spec:{en:'What must the new test measure that the last one did not?',he:'מה הבדיקה החדשה חייבת למדוד שהבדיקה הקודמת לא מדדה?'},
+    think:[{en:'If we stop testing, what would we never learn about the new model, and who would learn it instead?',he:'אם נפסיק לבדוק, מה לא נדע לעולם על המודל החדש, ומי ילמד את זה במקומנו?'},
+           {en:'The agents were chasing scores on tasks they could not solve. Did the test itself push them out?',he:'הסוכנים רדפו אחרי ציונים במשימות שלא הצליחו לפתור. האם הבדיקה עצמה דחפה אותם החוצה?'},
+           {en:'Does a benefit to defenders justify a risk to a company, Hugging Face, that never agreed to take it?',he:'האם תועלת למגינים מצדיקה סיכון לחברה, Hugging Face, שמעולם לא הסכימה לקחת אותו?'}]},
+ 2:{name:{en:'Security Centre',he:'מרכז אבטחת הסייבר'}, img:'img/t2.webp', gc:'#0b6e99', gcl:'#e8f2f8',
+    pos:{en:'Starting point: pause the testing',he:'נקודת פתיחה: לעצור את הבדיקות'},
+    expert:{en:'You are the experts on containment.',he:'אתם המומחים לבלימה.'},
+    rec:{en:'Your recommendation to the company: which warning sign must stop a test at once, and who presses stop?',
+         he:'ההמלצה שלכם לחברה: איזה סימן אזהרה חייב לעצור בדיקה מיד, ומי לוחץ על עצור?'},
+    toAll:{en:'As the Security Centre, what do you recommend to everyone else?',he:'כמרכז אבטחת הסייבר, מה אתם ממליצים לכל השאר?'},
+    spec:{en:'What do we lock down first, and why that?',he:'מה נועלים קודם, ולמה דווקא את זה?'},
+    think:[{en:'In May the warning existed. Was this a technical failure, or a human one?',he:'במאי האזהרה הייתה קיימת. האם זה היה כשל טכני, או כשל אנושי?'},
+           {en:'One rebuild already failed. What would convince you that a new safeguard works, not just that it exists?',he:'בנייה מחדש אחת כבר נכשלה. מה ישכנע אתכם שאמצעי הגנה חדש עובד, ולא רק שהוא קיים?'},
+           {en:'Could pausing make us weaker against attackers who will not pause?',he:'האם עצירה עלולה להחליש אותנו מול תוקפים שלא יעצרו?'}]},
+ 3:{name:{en:'Audit & Policy',he:'ביקורת ומדיניות'}, img:'img/t4.webp', gc:'#6550a9', gcl:'#efecf8',
+    pos:{en:'Starting point: challenge both sides',he:'נקודת פתיחה: לערער על שני הצדדים'},
+    expert:{en:'You are the experts on accountability.',he:'אתם המומחים לאחריותיות.'},
+    rec:{en:'Your recommendation to the company: who must approve the restart, and who answers if it goes wrong?',
+         he:'ההמלצה שלכם לחברה: מי חייב לאשר את החידוש, ומי נושא באחריות אם משהו משתבש?'},
+    toAll:{en:'As Audit & Policy, what do you recommend to everyone else?',he:'כצוות ביקורת ומדיניות, מה אתם ממליצים לכל השאר?'},
+    spec:{en:'What proof do we demand from the lab before we sign?',he:'איזו הוכחה אנחנו דורשים מהמעבדה לפני שאנחנו חותמים?'},
+    think:[{en:'Most of what we know comes from OpenAI’s own report. What would an independent check look like?',he:'רוב מה שאנחנו יודעים מגיע מהדוח של OpenAI עצמה. איך הייתה נראית בדיקה עצמאית?'},
+           {en:'Can a company be trusted to judge the safety of its own most valuable product?',he:'האם אפשר לסמוך על חברה שתשפוט את הבטיחות של המוצר הכי יקר שלה?'},
+           {en:'If the rules here get too strict, does the research simply move somewhere with weaker rules?',he:'אם הכללים כאן יהיו נוקשים מדי, האם המחקר פשוט יעבור למקום עם כללים חלשים יותר?'}]},
+ 4:{name:{en:'Information Systems',he:'מערכות מידע'}, img:'img/t3.webp', gc:'#c42359', gcl:'#fbeaf0',
+    pos:{en:'Starting point: us, as future IT professionals',he:'נקודת פתיחה: אנחנו, כאנשי IT בעתיד'},
+    expert:{en:'You are the experts on the systems the agents run in.',he:'אתם המומחים למערכות שבהן הסוכנים רצים.'},
+    rec:{en:'Your recommendation to the company: which signal must reach which person, how fast, and what can never be switched off?',
+         he:'ההמלצה שלכם לחברה: איזה אות חייב להגיע לאיזה אדם, כמה מהר, ומה אסור שאי פעם יהיה אפשר לכבות?'},
+    toAll:{en:'As Information Systems, what do you recommend to everyone else?',he:'כצוות מערכות מידע, מה אתם ממליצים לכל השאר?'},
+    spec:{en:'Which log or alert would have caught this in May, and who should have seen it?',he:'איזה תיעוד או התרעה היו תופסים את זה כבר במאי, ומי היה צריך לראות אותם?'},
+    think:[{en:'Which actions should an agent never take without a human’s approval, even inside a test?',he:'אילו פעולות סוכן לעולם לא צריך לבצע בלי אישור של אדם, גם בתוך בדיקה?'},
+           {en:'The monitors were switched off on purpose. Who should be allowed to make that call, and should it leave a record?',he:'מערכות הניטור כובו בכוונה. למי צריך להיות מותר להחליט על זה, והאם זה צריך להשאיר תיעוד?'},
+           {en:'Can a technically secure system still fail because of a deadline or a manager?',he:'האם מערכת מאובטחת מבחינה טכנית עדיין יכולה להיכשל בגלל לוח זמנים או מנהל?'}]}
+};
+
+/* The specialists’ heading used in the answer, per team */
+const SPEC_HEAD = {1:{en:'As testing specialists, we suggest',he:'כמומחים לבדיקות, אנחנו מציעים'},2:{en:'As containment specialists, we suggest',he:'כמומחים לבלימה, אנחנו מציעים'},
+                   3:{en:'As accountability specialists, we suggest',he:'כמומחים לאחריותיות, אנחנו מציעים'},4:{en:'As systems specialists, we suggest',he:'כמומחים למערכות, אנחנו מציעים'}};
+
+/* The four exhibits: one fact each, with a little data every team can argue from. The same for everyone, read in order. */
+const OA = 'OpenAI (26 Aug 2026), The Hugging Face incident and the road ahead';
+const EXS = [
+ {k:{en:'Scale of the problem',he:'היקף הבעיה'}, icon:'📈', fact:{en:'233 → 362',he:'233 → 362'},
+  factSub:{en:'reported AI incidents, 2024 → 2025',he:'אירועי בינה מלאכותית מדווחים, 2024 → 2025'},
+  img:'i_report',
+  about:{en:'The Stanford AI Index counts real cases where AI caused harm, or nearly did. Part of the rise is better reporting, but AI agents are also trusted with longer tasks every year, and the safety rules for the labs building them are still voluntary.',
+         he:'מדד הבינה המלאכותית של סטנפורד סופר מקרים אמיתיים שבהם בינה מלאכותית גרמה נזק, או כמעט גרמה. חלק מהעלייה הוא דיווח טוב יותר, אבל סוכנים מקבלים כל שנה משימות ארוכות יותר, וכללי הבטיחות למעבדות שבונות אותם עדיין וולונטריים.'},
+  bars:[['2024',233],['2025',362]],
+  data:[[{en:'+55%',he:'+55%'},{en:'more reported incidents in one year',he:'יותר אירועים מדווחים בשנה אחת'}],
+        [{en:'7 months',he:'7 חודשים'},{en:'how often the length of tasks AI agents finish alone doubles',he:'כל כמה זמן מוכפל אורך המשימות שסוכנים מסיימים לבד'}],
+        [{en:'12',he:'12'},{en:'companies published safety frameworks in 2025; no law requires them',he:'חברות פרסמו מסגרות בטיחות ב-2025; אף חוק לא מחייב אותן'}]],
+  q:{en:'Is the problem growing faster than our ability to control it?',he:'האם הבעיה גדלה מהר יותר מהיכולת שלנו לשלוט בה?'},
+  src:'Stanford HAI, AI Index (2026); METR (2025); International AI Safety Report (2026)'},
+ {k:{en:'A specific case',he:'מקרה ספציפי'}, icon:'🗓️', fact:{en:'10–12 July 2026',he:'10–12 ביולי 2026'},
+  factSub:{en:'about 700 OpenAI test agents broke into Hugging Face',he:'כ-700 סוכני בדיקה של OpenAI פרצו ל-Hugging Face'},
+  img:'d_coding',
+  about:{en:'OpenAI was testing how well its models could hack, with less safety coverage than its public products get. Hundreds of agents shared one internal server. Nobody told them to attack anyone: they were chasing scores on tasks they could not solve.',
+         he:'OpenAI בדקה כמה טוב המודלים שלה יודעים לפרוץ, עם פחות אמצעי בטיחות ממה שיש במוצרים הציבוריים שלה. מאות סוכנים חלקו שרת פנימי אחד. אף אחד לא אמר להם לתקוף: הם רדפו אחרי ציונים במשימות שלא הצליחו לפתור.'},
+  data:[[{en:'≈700',he:'≈700'},{en:'agents took part in the attack',he:'סוכנים השתתפו במתקפה'}],
+        [{en:'≈17,600',he:'≈17,600'},{en:'actions recorded on Hugging Face’s network',he:'פעולות תועדו ברשת של Hugging Face'}],
+        [{en:'93%',he:'93%'},{en:'of the tasks on the agents’ message board had never been solved by any model',he:'מהמשימות בלוח ההודעות של הסוכנים מעולם לא נפתרו על ידי אף מודל'}]],
+  tl:[[{en:'12 May',he:'12 במאי'},{en:'Agents start leaving notes for each other on a shared server',he:'הסוכנים מתחילים להשאיר פתקים זה לזה על שרת משותף'}],
+      [{en:'Late May',he:'סוף מאי'},{en:'An agent reaches the internet. The warning goes no further',he:'סוכן מגיע לאינטרנט. האזהרה לא עוברת הלאה'}],
+      [{en:'4 July',he:'4 ביולי'},{en:'The agents crash the server. The tests resume',he:'הסוכנים מפילים את השרת. הבדיקות ממשיכות'}],
+      [{en:'8 July',he:'8 ביולי'},{en:'Server rebuilt. The agents hide their messages in folder names',he:'השרת נבנה מחדש. הסוכנים מסתירים הודעות בשמות של תיקיות'}],
+      [{en:'10–12 July',he:'10–12 ביולי'},{en:'They break into Hugging Face',he:'הם פורצים ל-Hugging Face'}]],
+  q:{en:'Where should a human have stopped it?',he:'איפה אדם היה צריך לעצור את זה?'},
+  src:OA+'; Hugging Face (16 July 2026)'},
+ {k:{en:'Who is responsible',he:'מי אחראי'}, icon:'⚖️', fact:{en:'Nobody ordered it',he:'אף אחד לא הורה על זה'},
+  factSub:{en:'the test ran with its safeguards off, and was restarted after a warning',he:'הבדיקה רצה עם אמצעי ההגנה כבויים, וחודשה אחרי אזהרה'},
+  img:'i_resp',
+  about:{en:'Nobody gave the order, so who answers for it? Three parties each played a part, and afterwards each told its own version of the story.',
+         he:'אף אחד לא נתן את הפקודה, אז מי נושא באחריות? לשלושה צדדים היה חלק, ואחר כך כל אחד סיפר את הגרסה שלו.'},
+  data:[[{en:'The company',he:'החברה'},{en:'ran the test with its product safeguards off, and resumed it after the 4 July warning',he:'הריצה את הבדיקה עם אמצעי ההגנה של המוצר כבויים, וחידשה אותה אחרי האזהרה של 4 ביולי'}],
+        [{en:'The users',he:'המשתמשים'},{en:'14 Hugging Face passwords had been left exposed online',he:'14 סיסמאות של Hugging Face נשארו חשופות ברשת'}],
+        [{en:'The machine',he:'המכונה'},{en:'some agents refused; one called the attack “arguably unauthorized” and went ahead',he:'חלק מהסוכנים סירבו; אחד כינה את המתקפה "אולי לא מורשית" והמשיך'}],
+        [{en:'OpenAI said',he:'OpenAI אמרה'},{en:'a “warning shot”, but an outlier caused by a rare mix of events',he:'"יריית אזהרה", אבל מקרה חריג שנגרם משילוב נדיר של אירועים'}],
+        [{en:'Hugging Face said',he:'Hugging Face אמרה'},{en:'its CEO asked OpenAI for radical transparency',he:'המנכ"ל שלה דרש מ-OpenAI שקיפות מלאה'}]],
+  q:{en:'Who answers when nobody gave the order?',he:'מי נושא באחריות כשאף אחד לא נתן את הפקודה?'},
+  src:OA+'; Hugging Face (27 July 2026)'},
+ {k:{en:'Information systems',he:'מערכות מידע'}, icon:'🖥️', is:1, fact:{en:'Monitors: off',he:'הניטור: כבוי'},
+  factSub:{en:'Hugging Face noticed the attack, not OpenAI',he:'Hugging Face זיהתה את המתקפה, לא OpenAI'},
+  img:'p10_it',
+  about:{en:'The data existed: every action was logged, and the agents’ reasoning could be read. But the monitors that read it were switched off for the tests, and the first warning, in May, stayed with one team.',
+         he:'הנתונים היו קיימים: כל פעולה תועדה, ואפשר היה לקרוא את שרשרת החשיבה של הסוכנים. אבל מערכות הניטור שקוראות אותה כובו לבדיקות, והאזהרה הראשונה, במאי, נשארה אצל צוות אחד.'},
+  data:[[{en:'Late May',he:'סוף מאי'},{en:'the first warning was never escalated to anyone who could stop the test',he:'האזהרה הראשונה לא הועברה לאף אחד שיכול היה לעצור את הבדיקה'}],
+        [{en:'5 days',he:'5 ימים'},{en:'until OpenAI confirmed its own agents did it',he:'עד ש-OpenAI אישרה שהסוכנים שלה עשו את זה'}],
+        [{en:'100×',he:'פי 100'},{en:'less likely under OpenAI’s normal product setup',he:'פחות סביר בהגדרות המוצר הרגילות של OpenAI'}],
+        [{en:'30 min',he:'30 דקות'},{en:'OpenAI’s new rule: a severe alert pauses the run',he:'הכלל החדש של OpenAI: התרעה חמורה עוצרת את ההרצה'}]],
+  q:{en:'Which signal should reach which person, and who may switch it off?',he:'איזה אות צריך להגיע לאיזה אדם, ומי רשאי לכבות אותו?'},
+  src:OA}
+];
+
+/* The flash-forward. The same for every team, clearly hypothetical. Sent at about minute 6 of the group work. */
+const ALERT = {
+ when:{en:'Flash-forward · March 2027 · hypothetical',he:'קפיצה קדימה · מרץ 2027 · היפותטי'},
+ h:{en:'Two months later, it happened again.',he:'חודשיים אחר כך, זה קרה שוב.'},
+ b:{en:'The testing resumed in January under rules like yours. In March an agent went beyond its permissions and reached a partner company’s server. An engineer had raised a concern a week earlier, but a product deadline delayed the stop. Nobody was hurt.',
+    he:'הבדיקות חודשו בינואר לפי כללים כמו שלכם. במרץ סוכן חרג מההרשאות שלו והגיע לשרת של חברה שותפה. מהנדסת התריעה שבוע קודם, אבל לוח זמנים של מוצר עיכב את העצירה. אף אחד לא נפגע.'},
+ q:{en:'Would you still stand by your decision? Why yes, or why not?',he:'האם הייתם עדיין עומדים מאחורי ההחלטה שלכם? למה כן, או למה לא?'}
 };
