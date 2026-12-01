@@ -36,6 +36,7 @@ const TEAMS = {
          he:'ההמלצה שלכם לחברה: מה בדיקה חייבת להוכיח לפני שמודל חזק יותר יוצא מהמעבדה?'},
     toAll:{en:'As the Research Lab, what do you recommend to everyone else?',he:'כמעבדת המחקר, מה אתם ממליצים לכל השאר?'},
     spec:{en:'What must the new test measure that the last one did not?',he:'מה הבדיקה החדשה חייבת למדוד שהבדיקה הקודמת לא מדדה?'},
+    as:{en:'as researchers',he:'כחוקרים'},
     think:[{en:'If we stop testing, what would we never learn about the new model, and who would learn it instead?',he:'אם נפסיק לבדוק, מה לא נדע לעולם על המודל החדש, ומי ילמד את זה במקומנו?'},
            {en:'The agents were chasing scores on tasks they could not solve. Did the test itself push them out?',he:'הסוכנים רדפו אחרי ציונים במשימות שלא הצליחו לפתור. האם הבדיקה עצמה דחפה אותם החוצה?'},
            {en:'Does a benefit to defenders justify a risk to a company, Hugging Face, that never agreed to take it?',he:'האם תועלת למגינים מצדיקה סיכון לחברה, Hugging Face, שמעולם לא הסכימה לקחת אותו?'}]},
@@ -46,6 +47,7 @@ const TEAMS = {
          he:'ההמלצה שלכם לחברה: איזה סימן אזהרה חייב לעצור בדיקה מיד, ומי לוחץ על עצור?'},
     toAll:{en:'As the Security Centre, what do you recommend to everyone else?',he:'כמרכז אבטחת הסייבר, מה אתם ממליצים לכל השאר?'},
     spec:{en:'What do we lock down first, and why that?',he:'מה נועלים קודם, ולמה דווקא את זה?'},
+    as:{en:'as the security team',he:'כצוות האבטחה'},
     think:[{en:'In May the warning existed. Was this a technical failure, or a human one?',he:'במאי האזהרה הייתה קיימת. האם זה היה כשל טכני, או כשל אנושי?'},
            {en:'One rebuild already failed. What would convince you that a new safeguard works, not just that it exists?',he:'בנייה מחדש אחת כבר נכשלה. מה ישכנע אתכם שאמצעי הגנה חדש עובד, ולא רק שהוא קיים?'},
            {en:'Could pausing make us weaker against attackers who will not pause?',he:'האם עצירה עלולה להחליש אותנו מול תוקפים שלא יעצרו?'}]},
@@ -56,6 +58,7 @@ const TEAMS = {
          he:'ההמלצה שלכם לחברה: מי חייב לאשר את החידוש, ומי נושא באחריות אם משהו משתבש?'},
     toAll:{en:'As Audit & Policy, what do you recommend to everyone else?',he:'כצוות ביקורת ומדיניות, מה אתם ממליצים לכל השאר?'},
     spec:{en:'What proof do we demand from the lab before we sign?',he:'איזו הוכחה אנחנו דורשים מהמעבדה לפני שאנחנו חותמים?'},
+    as:{en:'as auditors',he:'כמבקרים'},
     think:[{en:'Most of what we know comes from OpenAI’s own report. What would an independent check look like?',he:'רוב מה שאנחנו יודעים מגיע מהדוח של OpenAI עצמה. איך הייתה נראית בדיקה עצמאית?'},
            {en:'Can a company be trusted to judge the safety of its own most valuable product?',he:'האם אפשר לסמוך על חברה שתשפוט את הבטיחות של המוצר הכי יקר שלה?'},
            {en:'If the rules here get too strict, does the research simply move somewhere with weaker rules?',he:'אם הכללים כאן יהיו נוקשים מדי, האם המחקר פשוט יעבור למקום עם כללים חלשים יותר?'}]},
@@ -66,6 +69,7 @@ const TEAMS = {
          he:'ההמלצה שלכם לחברה: איזה אות חייב להגיע לאיזה אדם, כמה מהר, ומה אסור שאי פעם יהיה אפשר לכבות?'},
     toAll:{en:'As Information Systems, what do you recommend to everyone else?',he:'כצוות מערכות מידע, מה אתם ממליצים לכל השאר?'},
     spec:{en:'Which log or alert would have caught this in May, and who should have seen it?',he:'איזה תיעוד או התרעה היו תופסים את זה כבר במאי, ומי היה צריך לראות אותם?'},
+    as:{en:'as IT people',he:'כאנשי IT'},
     think:[{en:'Which actions should an agent never take without a human’s approval, even inside a test?',he:'אילו פעולות סוכן לעולם לא צריך לבצע בלי אישור של אדם, גם בתוך בדיקה?'},
            {en:'The monitors were switched off on purpose. Who should be allowed to make that call, and should it leave a record?',he:'מערכות הניטור כובו בכוונה. למי צריך להיות מותר להחליט על זה, והאם זה צריך להשאיר תיעוד?'},
            {en:'Can a technically secure system still fail because of a deadline or a manager?',he:'האם מערכת מאובטחת מבחינה טכנית עדיין יכולה להיכשל בגלל לוח זמנים או מנהל?'}]}
@@ -76,6 +80,12 @@ const SPEC_HEAD = {1:{en:'As testing specialists, we suggest',he:'כמומחים
                    3:{en:'As accountability specialists, we suggest',he:'כמומחים לאחריותיות, אנחנו מציעים'},4:{en:'As systems specialists, we suggest',he:'כמומחים למערכות, אנחנו מציעים'}};
 
 /* The four exhibits: one fact each, with a little data every team can argue from. The same for everyone, read in order. */
+/* The same three questions for every team, answered from the team's own side. {as} is replaced by the team's role. */
+const SHARED_Q = [
+ {en:'Was this a technical failure or a human failure? Why, from your side, {as}?', he:'האם זה היה כשל טכני או כשל אנושי? למה, מהצד שלכם, {as}?'},
+ {en:'Who do you think is responsible, and why?', he:'מי לדעתכם אחראי, ולמה?'},
+ {en:'One rebuild already failed. What would convince you that a new safeguard works, not just that it exists?', he:'בנייה מחדש אחת כבר נכשלה. מה ישכנע אתכם שאמצעי הגנה חדש עובד, ולא רק שהוא קיים?'}];
+
 const OA = 'OpenAI (26 Aug 2026), The Hugging Face incident and the road ahead';
 const EXS = [
  {k:{en:'Scale of the problem',he:'היקף הבעיה'}, icon:'📈', fact:{en:'233 → 362',he:'233 → 362'},
