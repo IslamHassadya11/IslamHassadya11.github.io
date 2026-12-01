@@ -105,7 +105,7 @@ function viewMachine(app) {
      <div class="row center" style="margin-top:28px"><button class="btn big" onclick="go('teams')">${T("Find your team", "מצאו את הצוות שלכם")}</button></div></div></div>`;
   const box = $("#tm");
   const show = () => { const d = $("#dil"); if (d) { d.style.opacity = 1; d.style.transform = "none"; } };
-  setTimeout(() => runTM(new Date(), new Date(2027, 0, 15), "1.2027", () => { box.classList.add("arrived"); setTimeout(show, 400); }), 600);
+  setTimeout(() => runTM(new Date(), new Date(2027, 0, 15), "1.2027", () => { box.classList.add("arrived"); setTimeout(show, 400); setTimeout(() => { const q = document.querySelector("#dil .hired-q"); if (q) q.classList.add("on"); }, 1600); }), 600);
 }
 
 /* ---------------- the four teams ---------------- */
@@ -122,8 +122,9 @@ function exCard(e, i) {
   let d = "";
   if (e.bars) { const m = Math.max(...e.bars.map(x => x[1])) * 1.1; d += `<div class="xbars">${e.bars.map(x => `<div><span>${esc(x[0])}</span><i style="width:${(x[1] / m * 100).toFixed(0)}%"></i><b>${x[1]}</b></div>`).join("")}</div>`; }
   if (e.tl) d += `<div class="xtl">${e.tl.map((x, j) => `<div class="${j === e.tl.length - 1 ? "hot" : ""}"><b>${esc(tr(x[0]))}</b><span>${esc(tr(x[1]))}</span></div>`).join("")}</div>`;
-  if (e.data) d += `<div class="xdata">${e.data.map(x => `<div><b>${esc(tr(x[0]))}</b><span>${esc(tr(x[1]))}</span></div>`).join("")}</div>`;
-  return `<article class="xcard${e.is ? " is" : ""}">
+  if (e.data) d += `<div class="xdata k${e.data.length}">${e.data.map(x => `<div class="${tr(x[0]).length > 7 && !/^[\d≈+~<>.,%×\s]/.test(tr(x[0])) ? "w" : ""}"><b>${esc(tr(x[0]))}</b><span>${esc(tr(x[1]))}</span></div>`).join("")}</div>`;
+  const XC = ["#1f6fd0", "#0b6e99", "#6550a9", "#c42359"][i % 4];
+  return `<article class="xcard xcol${e.is ? " is" : ""}" style="--xc:${XC}">
     <div class="xl"><div class="xhead"><span class="xn">${i + 1}</span><span class="xk">${e.icon} ${T("Exhibit", "מיצג")} ${i + 1} · ${esc(tr(e.k))}</span></div>
       <div class="xtop">${e.img ? `<img class="ximg" src="img/${e.img}.webp" alt="">` : ""}<div><div class="xfact"><bdi>${esc(tr(e.fact))}</bdi></div><div class="xsub">${esc(tr(e.factSub))}</div></div></div>
       ${e.about ? `<p class="xabout">${esc(tr(e.about))}</p>` : ""}
