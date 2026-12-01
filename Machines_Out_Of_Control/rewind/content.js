@@ -88,8 +88,8 @@ const SHARED_Q = [
 
 const OA = 'OpenAI (26 Aug 2026), The Hugging Face incident and the road ahead';
 const EXS = [
- {k:{en:'Scale of the problem',he:'היקף הבעיה'}, icon:'📈', fact:{en:'233 → 362',he:'233 → 362'},
-  factSub:{en:'reported AI incidents, 2024 → 2025',he:'אירועי בינה מלאכותית מדווחים, 2024 → 2025'},
+ {k:{en:'Scale of the problem',he:'היקף הבעיה'}, icon:'📈', fact:{en:'233 to 362',he:'מ‑233 ל‑362'},
+  factSub:{en:'reported AI incidents, 2024 and 2025',he:'אירועי AI מדווחים, 2024 ו‑2025'},
   img:'i_report',
   about:{en:'The Stanford AI Index counts real cases where AI caused harm, or nearly did. Part of the rise is better reporting, but AI agents are also trusted with longer tasks every year, and the safety rules for the labs building them are still voluntary.',
          he:'מדד הבינה המלאכותית של סטנפורד סופר מקרים אמיתיים שבהם בינה מלאכותית גרמה נזק, או כמעט גרמה. חלק מהעלייה הוא דיווח טוב יותר, אבל סוכנים מקבלים כל שנה משימות ארוכות יותר, וכללי הבטיחות למעבדות שבונות אותם עדיין וולונטריים.'},

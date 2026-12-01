@@ -11,7 +11,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const tr = x => x && typeof x === "object" && !Array.isArray(x) ? (x[S.lang] || x.en) : x;
 const T = (en, he) => S.lang === "he" ? he : en;
-const ARR = () => `<span aria-hidden="true">${S.lang === "he" ? "←" : "→"}</span>`;
+const ARR = () => "";
 const ORDER = [1, 2, 3, 4];
 
 /* decisions are stored as keys and shown in the current language */
@@ -103,7 +103,7 @@ function viewMachine(app) {
      <button class="btn big" onclick="document.getElementById('tm').scrollIntoView({behavior:'smooth',block:'center'})">${T("Start the time machine", "הפעילו את מכונת הזמן")} ${ARR()}</button>
    </div></section>
    <div class="bn-head"><span class="bn-live"><i></i>${T("Breaking news", "חדשות מתפרצות")}</span><div class="bn-tick"><span>${esc(t + t)}</span></div></div>
-   <div class="cliff card tt" id="tm"><img src="img/home.webp" alt=""><div class="tt-scan" aria-hidden="true"></div>
+   <div class="cliff card tt" id="tm"><img src="img/hero.webp" alt=""><div class="tt-scan" aria-hidden="true"></div>
      <div class="tt-clock"><span class="tt-ic">⏪</span><span class="tt-lbl" id="tmL">${T("Travelling back in time", "חוזרים בזמן")}</span><bdi dir="ltr" class="tt-date">${fmt(new Date())}</bdi></div>
      <div class="cliff-txt"><p id="tmT">${T("May 2026. The first warning signs at OpenAI’s test lab …", "מאי 2026. סימני האזהרה הראשונים במעבדת הבדיקות של OpenAI …")}</p></div></div>
    <div id="dil" style="opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s">${hiredHTML()}
@@ -163,7 +163,7 @@ function moreEx(k) {
       <div class="libgrid">${EXTRA[k].map((e, i) => `<button class="libcard" data-i="${i}">${e.img ? `<img src="img/${e.img}.webp" alt="">` : `<span class="libic">📄</span>`}<b>${esc(e.t)}</b></button>`).join("")}</div>`;
     box.querySelectorAll(".libcard").forEach(b => b.onclick = () => open(+b.dataset.i)); };
   const open = i => { const e = EXTRA[k][i];
-    box.innerHTML = `<div class="presh"><button class="btn small ghost" id="libBack">${T("← All cards", "כל הכרטיסים →")}</button><button class="btn small" style="margin-inline-start:auto" onclick="this.closest('.presov').remove()">${T("Close", "סגירה")}</button></div>
+    box.innerHTML = `<div class="presh"><button class="btn small ghost" id="libBack">${T("All cards", "כל הכרטיסים")}</button><button class="btn small" style="margin-inline-start:auto" onclick="this.closest('.presov').remove()">${T("Close", "סגירה")}</button></div>
       <div class="xcard libone" dir="ltr"><h3>${esc(e.t)}</h3>${e.img ? `<img class="libhero" src="img/${e.img}.webp" alt="">` : ""}${exBody(e)}<div class="xsrc">${esc(e.src)}</div></div>`;
     box.querySelector("#libBack").onclick = grid; };
   document.body.appendChild(d); d.onclick = ev => { if (ev.target === d) d.remove(); }; grid();
