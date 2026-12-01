@@ -47,7 +47,7 @@ function session() {
   const lastReset = rows.filter(r => r.kind === "reset").map(r => r.ts).pop() || 0;
   const live = rows.filter(r => r.ts > lastReset), sub = {};
   live.filter(r => r.kind === "submit").forEach(r => { try { sub[r.team] = JSON.parse(r.text); } catch (e) {} });
-  const alert = live.some(r => r.kind === "alert"), posted = ORDER.filter(k => sub[k] && sub[k].final).length;
+  const alert = live.some(r => r.kind === "alert"), posted = ORDER.filter(k => sub[k]).length;
   return { sub, alert, posted, open: posted === 4 || live.some(r => r.kind === "open"), since: lastReset };
 }
 
@@ -135,6 +135,31 @@ function exCard(e, i) {
       <div class="xq">${esc(tr(e.q))}</div><div class="xsrc"><bdi dir="ltr">${esc(e.src)}</bdi></div></div>
     <div class="xr">${d}</div></article>`;
 }
+function exBody(e) {
+  let h = "";
+  if (e.lead) h += `<p class="exp">${esc(e.lead)}</p>`;
+  if (e.keys) h += `<div class="xdata">${e.keys.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("")}</div>`;
+  if (e.tl) h += `<div class="xtl">${e.tl.map(x => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("")}</div>`;
+  if (e.bars) { const b = e.bars; h += `<div class="xbars wide">${b.items.map(x => `<div><span>${esc(x[0])}</span><i style="width:${(x[1] / b.max * 100).toFixed(0)}%"></i><b>${x[1]}${b.unit || ""}</b></div>`).join("")}</div>`; }
+  if (e.list) h += `<div class="xdata">${e.list.map(x => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("")}</div>`;
+  if (e.gov) h += `<div class="xdata">${e.gov.map(g => `<div><b>${esc(g[0])}</b><span><i>${esc(g[1])}.</i> ${esc(g[2])}</span></div>`).join("")}</div>`;
+  if (e.note) h += `<p class="exnote">${esc(e.note)}</p>`;
+  return h;
+}
+function moreEx(k) {
+  const g = GUIDES[k], d = document.createElement("div"); d.className = "presov";
+  d.style.setProperty("--gc", TEAMS[k].gc); d.style.setProperty("--gcl", TEAMS[k].gcl);
+  d.innerHTML = `<div class="presbox"></div>`; const box = d.querySelector(".presbox");
+  const grid = () => { box.innerHTML = `<div class="presh"><span class="pt"><img src="${g.img}" alt=""></span><div><div class="kicker">${esc(tr(g.name))} · ${T("more from the reading unit", "עוד מיחידת הקריאה")}</div><h2>${T("More exhibits for your team", "מיצגים נוספים לצוות שלכם")}</h2></div>
+      <button class="btn small" style="margin-inline-start:auto" onclick="this.closest('.presov').remove()">${T("Close", "סגירה")}</button></div>
+      <div class="libgrid">${EXTRA[k].map((e, i) => `<button class="libcard" data-i="${i}">${e.img ? `<img src="img/${e.img}.webp" alt="">` : `<span class="libic">📄</span>`}<b>${esc(e.t)}</b></button>`).join("")}</div>`;
+    box.querySelectorAll(".libcard").forEach(b => b.onclick = () => open(+b.dataset.i)); };
+  const open = i => { const e = EXTRA[k][i];
+    box.innerHTML = `<div class="presh"><button class="btn small ghost" id="libBack">${T("← All cards", "כל הכרטיסים →")}</button><button class="btn small" style="margin-inline-start:auto" onclick="this.closest('.presov').remove()">${T("Close", "סגירה")}</button></div>
+      <div class="xcard libone" dir="ltr"><h3>${esc(e.t)}</h3>${e.img ? `<img class="libhero" src="img/${e.img}.webp" alt="">` : ""}${exBody(e)}<div class="xsrc">${esc(e.src)}</div></div>`;
+    box.querySelector("#libBack").onclick = grid; };
+  document.body.appendChild(d); d.onclick = ev => { if (ev.target === d) d.remove(); }; grid();
+}
 function decRow(k, field, cur) {
   return `<div class="kinds">${Object.keys(DECS).map(o => `<button class="kind ${cur === o ? "on" : ""}" onclick="pickD(${k},'${field}','${o}',this)">${esc(tr(DECS[o]))}</button>`).join("")}</div>`;
 }
@@ -155,32 +180,34 @@ function viewTeam(app, k) {
      <div class="tstat"><span class="rw-chip"><span class="dot"></span><span id="clockT"></span></span></div></div>
    <div class="blk dil"><div class="kicker">${esc(tr(HIRED.h))} · ${T("January 2027 · simulation", "ינואר 2027 · סימולציה")}</div><h2 style="margin:0 0 4px">${esc(tr(DILEMMA))}</h2><p class="hint" style="margin:0">${esc(tr(DILEMMA_NOTE))}</p></div>
    <div class="say-row guide"><div class="spk"><span class="pt"><img src="${g.img}" alt=""></span><div class="spk-name">${esc(tr(g.name))}<small>${esc(tr(g.role))}</small></div></div>
-     <div class="bubble">${esc(tr(g.say))}<div class="brief2"><b>${esc(tr(t.expert))}</b> ${esc(tr(t.rec))}</div></div></div>
+     <div class="bubble">${esc(tr(g.say))}<div class="brief2"><b>${esc(tr(t.expert))}</b> ${esc(tr(t.rec))}</div><button class="morebtn" onclick="moreEx(${k})">👉 ${T("Click me for more exhibits", "לחצו עליי למיצגים נוספים")}</button></div></div>
 
    <h2 class="sech">1 · ${T("The four exhibits", "ארבעת המיצגים")} <small>${T("the same for every team · read them in order", "אותם מיצגים לכל הצוותים · קראו לפי הסדר")}</small></h2>
    <div class="xstack">${EXS.map(exCard).join("")}</div>
 
-   <h2 class="sech">2 · ${T("Think and discuss", "חשבו ודונו")} <small>${T("discuss all three out loud · write your answer to one of them", "דונו בשלושתן בקול · כתבו תשובה לאחת מהן")}</small></h2>
-   <div class="blk thinkq"><div class="tpick">${t.think.map((q, i) => `<button class="tq ${d.tq === i ? "on" : ""}" onclick="pickT(${k},${i},this)"><span>${i + 1}</span>${esc(tr(q))}</button>`).join("")}</div>
-     <div class="tans" id="tAns" style="${d.tq == null ? "display:none" : ""}"><div class="wsp">${T("Your team’s answer to the question you picked:", "התשובה של הצוות לשאלה שבחרתם:")}</div><div id="sec_think">${linesHTML(k, "think")}</div></div></div>
+   <h2 class="sech">2 · ${T("Think and discuss", "חשבו ודונו")} <small>${T("the same questions for every team · answer from your side", "אותן שאלות לכל הצוותים · ענו מהצד שלכם")}</small></h2>
+   <div class="blk thinkq">${SHARED_Q.map((q, i) => `<div class="sq"><div class="sqh"><span>${i + 1}</span>${esc(tr(q).replace("{as}", tr(t.as)))}</div><div id="sec_q${i}">${linesHTML(k, "q" + i)}</div></div>`).join("")}</div>
 
-   <h2 class="sech">3 · ${T("Your team’s answer", "התשובה של הצוות")} <small>${T("short lines, one idea in each", "שורות קצרות, רעיון אחד בכל שורה")}</small></h2>
+   <h2 class="sech">3 · ${T("Your call, as", "ההחלטה שלכם, בתור")} ${esc(tr(t.name))} <small>${T("short lines, one idea in each", "שורות קצרות, רעיון אחד בכל שורה")}</small></h2>
    <div class="blk form">
      <div class="wsec"><div class="wsh"><b>${T("Our decision", "ההחלטה שלנו")}</b></div>${decRow(k, "dec", d.dec)}
        <input class="fin" id="f_cond" placeholder="${T("Only if … (your condition)", "רק אם … (התנאי שלכם)")}" value="${esc(d.cond || "")}" oninput="draft(${k})" style="${d.dec === "cond" ? "" : "display:none"}"></div>
      <div class="wsec spec"><div class="wsh"><b>${esc(tr(SPEC_HEAD[k]))} …</b></div><p class="wsp">${esc(tr(t.spec))}</p><div id="sec_spec">${linesHTML(k, "spec")}</div></div>
      ${secHTML(k, SECTIONS[0])}
-     <div class="wsec rule"><div class="wsh"><b>${T("Our recommendation: the rule Asimov was missing", "ההמלצה שלנו: החוק שחסר לאסימוב")}</b></div>
+   </div>
+   <h2 class="sech">4 · ${T("The rule Asimov was missing", "החוק שחסר לאסימוב")} <small>${T("your team’s recommendation", "ההמלצה של הצוות")}</small></h2>
+   <div class="blk form">
+     <div class="wsec rule"><div class="wsh"><b>${T("Asimov’s three laws did not stop the agents. Write the rule your team would add.", "שלושת החוקים של אסימוב לא עצרו את הסוכנים. כתבו את החוק שהצוות שלכם היה מוסיף.")}</b></div>
        <p class="wsp">${esc(tr(t.rec))}</p>
        <label class="rl">${T("What must happen?", "מה חייב לקרות?")}<input class="fin" id="f_what" placeholder="${T("e.g. No agent test may reach the internet without a human’s yes", "למשל: אף בדיקת סוכנים לא תגיע לאינטרנט בלי אישור של אדם")}" value="${esc(r.what || "")}" oninput="draft(${k})"></label>
        <label class="rl">${T("Who is responsible?", "מי אחראי?")}<div class="kinds">${Object.keys(WHO).map(o => `<button class="kind sm ${r.who === o ? "on" : ""}" onclick="pickWho(${k},'${o}',this)">${esc(tr(WHO[o]))}</button>`).join("")}</div></label>
        <label class="rl">${T("How do we check it’s done?", "איך בודקים שזה קורה?")}<input class="fin" id="f_check" placeholder="${T("e.g. An outside auditor tests the stop button every month", "למשל: מבקר חיצוני בודק את כפתור העצירה כל חודש")}" value="${esc(r.check || "")}" oninput="draft(${k})"></label></div>
-     <div class="row"><button class="btn big" onclick="submitTeam(${k},false)">${T("We’re done: post our answer", "סיימנו: פרסמו את התשובה")} ${ARR()}</button><span id="subMsg"></span></div>
+     <div class="row"><button class="btn big" onclick="submitTeam(${k},false)">${T("We’re done: post to the wall", "סיימנו: פרסמו לקיר")} ${ARR()}</button><span id="subMsg"></span></div>
    </div>
 
    <div id="ffBox">${ff ? ffHTML(k) : ""}</div>
    <div class="blk wallstat" id="wallStat"></div></div>`;
-  autoGrow(); drawStat(k); startClock(k);
+  autoGrow(); drawStat(k); startClock(k); drawChange(k);
   window._poll = setInterval(() => pull(() => { drawStat(k); if (session().alert) showFF(k); }), 4000);
 }
 /* the flash-forward block and the "after" answer, with the opinion tracker */
@@ -235,22 +262,22 @@ function submitTeam(k, final) {
   if (!(d.rule.what || "").trim()) { m.innerHTML = `<span class="hint err">${T("Write what your rule says must happen.", "כתבו מה הכלל שלכם אומר שחייב לקרות.")}</span>`; return; }
   if (final && !d.dec2) { m.innerHTML = `<span class="hint err">${T("Choose your decision now.", "בחרו את ההחלטה שלכם עכשיו.")}</span>`; return; }
   send("submit", k, JSON.stringify({ dec: d.dec, cond: d.cond, dec2: final ? d.dec2 : "", final: !!final, rule: d.rule,
-    spec: clean(L.spec), arg: clean(L.arg), tq: d.tq, think: clean(L.think), fix: clean(L.fix) }));
+    q: [0, 1, 2].map(i => clean(L["q" + i])), spec: clean(L.spec), arg: clean(L.arg), fix: clean(L.fix) }));
   m.innerHTML = `<span class="sentok">✓ ${final ? T("Final answer posted.", "התשובה הסופית פורסמה.") : T("Posted.", "פורסם.")}</span>`;
-  drawStat(k); if (!final) showFF(k);
+  drawStat(k); if (!final) setTimeout(() => showFF(k), 1200);
 }
 function drawStat(k) {
   const ss = session(), el = $("#wallStat"); if (!el) return;
   el.innerHTML = `<div class="kicker">${T("The wall", "הקיר")}</div>
-   <div class="wsg">${ORDER.map(j => `<span class="ws ${ss.sub[j] && ss.sub[j].final ? "ok" : ""}" style="--gc:${TEAMS[j].gc}">${ss.sub[j] && ss.sub[j].final ? "✓" : "…"} ${esc(tr(TEAMS[j].name))}</span>`).join("")}</div>
+   <div class="wsg">${ORDER.map(j => `<span class="ws ${ss.sub[j] ? "ok" : ""}" style="--gc:${TEAMS[j].gc}">${ss.sub[j] ? "✓" : "…"} ${esc(tr(TEAMS[j].name))}</span>`).join("")}</div>
    ${ss.open ? `<div class="row"><button class="btn" onclick="go('wall')">${T("Open the wall", "פתחו את הקיר")} ${ARR()}</button></div>`
-             : `<p class="hint" style="margin-top:10px">${T(`The wall opens when all four teams have posted their final answer (${ss.posted} of 4 so far).`, `הקיר נפתח כשכל ארבעת הצוותים פרסמו תשובה סופית (${ss.posted} מתוך 4 עד עכשיו).`)}</p>`}`;
+             : `<p class="hint" style="margin-top:10px">${T(`The wall opens when all four teams have posted (${ss.posted} of 4 so far).`, `הקיר נפתח כשכל ארבעת הצוותים פרסמו (${ss.posted} מתוך 4 עד עכשיו).`)}</p>`}`;
 }
 function startClock(k) {
   const tick = () => { const el = $("#clockT"); if (!el) return;
     const s = Math.max(0, Math.round((S.start[k] + WORK_MIN * 60000 - Date.now()) / 1000));
     el.textContent = s > 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} ${T("left", "נותרו")}` : T("Time to post", "הזמן לפרסם");
-    if (Date.now() - S.start[k] > ALERT_MIN * 60000) showFF(k); };
+  };
   tick(); window._tick = setInterval(tick, 1000);
 }
 document.addEventListener("keydown", e => { if (e.altKey && (e.key === "a" || e.key === "A")) { const m = location.hash.match(/team(\d)/); if (m) showFF(+m[1]); } });
@@ -261,15 +288,16 @@ function viewWall(app) {
   const draw = () => {
     const ss = session(), changed = ORDER.filter(k => ss.sub[k] && ss.sub[k].dec2 && ss.sub[k].dec2 !== ss.sub[k].dec).length;
     const cols = ORDER.map(k => { const t = TEAMS[k], p = ss.sub[k];
-      const body = !p || !p.final ? `<div class="await">${p ? T("Working on the flash-forward …", "עובדים על הקפיצה קדימה …") : T("Awaiting team submission …", "ממתינים לצוות …")}</div>`
+      const body = !p ? `<div class="await">${T("Awaiting team submission …", "ממתינים לצוות …")}</div>`
         : !ss.open ? `<div class="await ok">✓ ${T("Posted. Hidden until all four teams have posted.", "פורסם. מוסתר עד שכל ארבעת הצוותים יפרסמו.")}</div>`
         : `<div class="wdec">${esc(decTxt(p.dec, p.cond))}</div>
-           <div class="wchg ${p.dec2 !== p.dec ? "moved" : ""}">${T("After March 2027:", "אחרי מרץ 2027:")} <b>${esc(tr(DECS[p.dec2]))}</b> · ${p.dec2 !== p.dec ? T("changed", "השתנתה") : T("held", "נשארה")}</div>
+           ${p.dec2 ? `<div class="wchg ${p.dec2 !== p.dec ? "moved" : ""}">${T("After March 2027:", "אחרי מרץ 2027:")} <b>${esc(tr(DECS[p.dec2]))}</b> · ${p.dec2 !== p.dec ? T("changed", "השתנתה") : T("held", "נשארה")}</div>` : ""}
+           ${lst(T("Technical or human failure?", "כשל טכני או אנושי?"), (p.q || [])[0])}
            ${lst(tr(SPEC_HEAD[k]), p.spec)}${lst(tr(SECTIONS[0].h), p.arg)}${lst(T("After March 2027: why", "אחרי מרץ 2027: למה"), p.fix, "after")}
            <div class="wrule">📜 ${ruleLines(p.rule).map(esc).join("<br>")}</div>`;
       return `<section class="wcol" style="--gc:${t.gc};--gcl:${t.gcl}"><div class="wch"><span class="pt"><img src="${GUIDES[k].img}" alt=""></span><b>${esc(tr(t.name))}</b><small>${esc(tr(t.pos))}</small>
-        ${ss.open && p && p.final ? `<button class="presbtn" onclick="presentTeam(${k})">🎤 ${T("Present", "הצגה")}</button>` : ""}</div>${body}</section>`; }).join("");
-    const rules = ORDER.filter(k => ss.sub[k] && ss.sub[k].final).map(k => `<li style="--gc:${TEAMS[k].gc}"><b>${esc(tr(TEAMS[k].name))}</b>${ruleLines(ss.sub[k].rule).map(esc).join(" · ")}</li>`).join("");
+        ${ss.open && p ? `<button class="presbtn" onclick="presentTeam(${k})">🎤 ${T("Present", "הצגה")}</button>` : ""}</div>${body}</section>`; }).join("");
+    const rules = ORDER.filter(k => ss.sub[k]).map(k => `<li style="--gc:${TEAMS[k].gc}"><b>${esc(tr(TEAMS[k].name))}</b>${ruleLines(ss.sub[k].rule).map(esc).join(" · ")}</li>`).join("");
     app.innerHTML = `<div class="bhead"><div><div class="kicker">${T("Back to 2 December 2026 · the wall", "חזרה ל-2 בדצמבר 2026 · הקיר")}</div><h1>${T("Human Control Protocol", "אמנת השליטה האנושית")}</h1>
         <p class="hint" style="font-size:17px;margin:0">${esc(tr(DILEMMA))}</p></div>
         <div class="lect"><button class="btn small ghost" onclick="send('alert',0);toast('${T("Flash-forward sent to every team", "הקפיצה קדימה נשלחה לכל הצוותים")}')">⚡ ${T("Send the flash-forward to all", "שלחו קפיצה קדימה לכולם")}</button>
@@ -288,8 +316,8 @@ function presentTeam(k) {
   const d = document.createElement("div"); d.className = "presov"; d.style.setProperty("--gc", t.gc); d.style.setProperty("--gcl", t.gcl);
   d.innerHTML = `<div class="presbox"><div class="presh"><span class="pt"><img src="${GUIDES[k].img}" alt=""></span><div><div class="kicker">${T("Presenting now", "מציגים עכשיו")} · ${esc(tr(t.pos))}</div><h2>${esc(tr(t.name))}</h2></div>
     <button class="btn small" style="margin-inline-start:auto" onclick="this.closest('.presov').remove()">${T("Close", "סגירה")}</button></div>
-    <div class="prescard"><div class="pbig">${esc(decTxt(p.dec, p.cond))} <span class="pchg">${ARR()} ${T("after March 2027:", "אחרי מרץ 2027:")} ${esc(tr(DECS[p.dec2] || {}))}</span></div></div>
-    <div class="presposts">${[[tr(SPEC_HEAD[k]), p.spec], [tr(SECTIONS[0].h), p.arg], [p.tq != null ? tr(t.think[p.tq]) : "", p.think], [T("After March 2027: why", "אחרי מרץ 2027: למה"), p.fix]]
+    <div class="prescard"><div class="pbig">${esc(decTxt(p.dec, p.cond))} ${p.dec2 ? `<span class="pchg">${ARR()} ${T("after March 2027:", "אחרי מרץ 2027:")} ${esc(tr(DECS[p.dec2]))}</span>` : ""}</div></div>
+    <div class="presposts">${[...SHARED_Q.map((q, i) => [tr(q).replace("{as}", tr(t.as)), (p.q || [])[i]]), [tr(SPEC_HEAD[k]), p.spec], [tr(SECTIONS[0].h), p.arg], [T("After March 2027: why", "אחרי מרץ 2027: למה"), p.fix]]
       .filter(x => x[1] && x[1].length).map(x => `<div class="post"><div class="pq">${esc(x[0])}</div><div class="ptx">${x[1].map(esc).join("<br>")}</div></div>`).join("")}</div>
     <div class="prescard rulec">📜 ${ruleLines(p.rule).map(esc).join("<br>")}</div></div>`;
   document.body.appendChild(d);
