@@ -1,5 +1,5 @@
 /* Project REWIND · live classroom activity · Machines, Out of Control · English and Hebrew */
-const CONFIG = { ENDPOINT: "https://script.google.com/macros/s/AKfycby6XE4l2r18v4_kGtslvNa9VO93D7NJcHmkz8N2eseje2CH8ZYXOMOWB_xwxQ0Dpva8/exec" };   // paste the Apps Script /exec URL here so the four team laptops and the wall share posts
+const CONFIG = { ENDPOINT: "https://script.google.com/macros/s/AKfycbws0DbFeMy6HNM0TS53yRQAIpeTrtOWfcEKrvZJvU1Oa3zhgvNFmfQgjuTHuKA21jvQ/exec" };   // paste the Apps Script /exec URL here so the four team laptops and the wall share posts
 const WORK_MIN = 10;                // the group work
 const ALERT_MIN = 5;                // the flash-forward arrives when a team posts its first answer, or at minute 5 if it has not yet
 
@@ -177,20 +177,20 @@ function viewTeam(app, k) {
    <div class="say-row guide"><div class="spk"><span class="pt"><img src="${g.img}" alt=""></span><div class="spk-name">${esc(tr(g.name))}<small>${esc(tr(g.role))}</small></div></div>
      <div class="bubble">${esc(tr(g.say))}<button class="morebtn" onclick="moreEx(${k})">👉 ${T("Click me for more exhibits", "לחצו עליי למיצגים נוספים")}</button></div></div>
 
-   <h2 class="sech">1 · ${T("The four exhibits", "ארבעת המיצגים")} <small>${T("the same for every team · read them in order", "אותם מיצגים לכל הצוותים · קראו לפי הסדר")}</small></h2>
+   <h2 class="sech" style="--sc:#1f6fd0"><span class="snum">1</span>${T("The four exhibits", "ארבעת המיצגים")} <small>${T("the same for every team · read them in order", "אותם מיצגים לכל הצוותים · קראו לפי הסדר")}</small></h2>
    <div class="xstack">${EXS.map(exCard).join("")}</div>
 
-   <h2 class="sech">2 · ${T("Think and discuss", "חשבו ודונו")} <small>${T("the same questions for every team · answer from your side", "אותן שאלות לכל הצוותים · ענו מהצד שלכם")}</small></h2>
-   <div class="blk thinkq">${SHARED_Q.map((q, i) => `<div class="sq"><div class="sqh"><span>${i + 1}</span>${esc(tr(q).replace("{as}", tr(t.as)))}</div><div id="sec_q${i}">${linesHTML(k, "q" + i)}</div></div>`).join("")}</div>
+   <h2 class="sech" style="--sc:#0b6e99"><span class="snum">2</span>${T("Think and discuss", "חשבו ודונו")} <small>${T("the same questions for every team · answer from your side", "אותן שאלות לכל הצוותים · ענו מהצד שלכם")}</small></h2>
+   <div class="blk thinkq sbox" style="--sc:#0b6e99">${SHARED_Q.map((q, i) => `<div class="sq"><div class="sqh"><span>${i + 1}</span>${esc(tr(q).replace("{as}", tr(t.as)))}</div><div id="sec_q${i}">${linesHTML(k, "q" + i)}</div></div>`).join("")}</div>
 
-   <h2 class="sech">3 · ${T("Your call, as", "ההחלטה שלכם, בתור")} ${esc(tr(t.name))} <small>${T("short lines, one idea in each", "שורות קצרות, רעיון אחד בכל שורה")}</small></h2>
-   <div class="blk form">
+   <h2 class="sech" style="--sc:#6550a9"><span class="snum">3</span>${T("Your call, as", "ההחלטה שלכם, בתור")} ${esc(tr(t.name))} <small>${T("short lines, one idea in each", "שורות קצרות, רעיון אחד בכל שורה")}</small></h2>
+   <div class="blk form sbox" style="--sc:#6550a9">
      <div class="wsec"><div class="wsh"><b>${T("Our decision", "ההחלטה שלנו")}</b></div>${decRow(k, "dec", d.dec)}
        <input class="fin" id="f_cond" placeholder="${T("Only if … (your condition)", "רק אם … (התנאי שלכם)")}" value="${esc(d.cond || "")}" oninput="draft(${k})" style="${d.dec === "cond" ? "" : "display:none"}"></div>
      <div class="wsec spec"><div class="wsh"><b>${esc(tr(SPEC_HEAD[k]))} …</b></div><p class="wsp">${esc(tr(t.spec))} <b>${T("Back it with one exhibit: name it and say what it shows.", "בססו את זה על מיצג אחד: ציינו אותו ואמרו מה הוא מראה.")}</b></p><div id="sec_spec">${linesHTML(k, "spec")}</div></div>
    </div>
-   <h2 class="sech">4 · ${T("The rule Asimov was missing", "החוק שחסר לאסימוב")} <small>${T("your team’s recommendation", "ההמלצה של הצוות")}</small></h2>
-   <div class="blk form">
+   <h2 class="sech" style="--sc:#1a9a6c"><span class="snum">4</span>${T("The rule Asimov was missing", "החוק שחסר לאסימוב")} <small>${T("your team’s recommendation", "ההמלצה של הצוות")}</small></h2>
+   <div class="blk form sbox" style="--sc:#1a9a6c">
      <div class="wsec rule"><div class="wsh"><b>${T("Asimov’s three laws did not stop the agents. Write the rule your team would add.", "שלושת החוקים של אסימוב לא עצרו את הסוכנים. כתבו את החוק שהצוות שלכם היה מוסיף.")}</b></div>
        <label class="rl">${T("What must happen?", "מה חייב לקרות?")}<input class="fin" id="f_what" placeholder="${T("e.g. No agent test may reach the internet without a human’s yes", "למשל: אף בדיקת סוכנים לא תגיע לאינטרנט בלי אישור של אדם")}" value="${esc(r.what || "")}" oninput="draft(${k})"></label>
        <label class="rl">${T("How will we know it works?", "איך נדע שזה עובד?")}<input class="fin" id="f_check" placeholder="${T("e.g. An auditor tests the stop button monthly, and no test reaches the internet unapproved", "למשל: מבקר בודק את כפתור העצירה כל חודש, ואף בדיקה לא מגיעה לאינטרנט בלי אישור")}" value="${esc(r.check || "")}" oninput="draft(${k})"></label></div>
