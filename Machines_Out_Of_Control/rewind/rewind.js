@@ -89,7 +89,7 @@ function runTM(from, to, land, after) {
 }
 function hiredHTML() {
   return `<div class="hired"><div class="hired-l"><div class="kicker">${T("Simulation · OpenAI · January 2027", "סימולציה · OpenAI · ינואר 2027")}</div><h2>${esc(tr(HIRED.h))}</h2><p>${esc(tr(HIRED.b))}</p></div>
-   <div class="hired-q"><div class="kicker">${T("The decision", "ההכרעה")}</div><b>${esc(tr(DILEMMA))}</b><small>${esc(tr(DILEMMA_NOTE))}</small></div></div>`;
+   <div class="hired-q"><div class="kicker">${T("The decision", "ההכרעה")}</div><b>${esc(tr(DILEMMA))}</b></div></div>`;
 }
 function viewHome(app) { viewMachine(app); }
 function viewMachine(app) {
