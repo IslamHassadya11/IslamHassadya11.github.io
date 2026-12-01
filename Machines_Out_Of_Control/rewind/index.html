@@ -355,6 +355,14 @@ body{line-height:1.6}
 .home2 .cliff img,.home2 .tt.warp img{opacity:1;filter:none}
 .home2 .tt.warp .tt-scan{opacity:.35}
 .home2 .cliff-txt{background:linear-gradient(transparent,rgba(8,24,52,.85) 60%);padding-top:40px}
+/* one header: the Project REWIND art travels in time, then "you've been hired" appears below */
+.home2 .hero2{background:#0b1a3d;margin-bottom:30px}
+.home2 .hero2 .hbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:1;filter:none}
+.home2 .hero2::before{z-index:1}
+.home2 .hero2 .tt-scan{z-index:2}
+.home2 .hero2 .tt-clock{z-index:3}
+.home2 .hero2-txt{z-index:2}
+.home2 .tt.warp .hbg{animation:warp .35s steps(2) infinite;filter:none}
 </style>
 </head>
 <body>
