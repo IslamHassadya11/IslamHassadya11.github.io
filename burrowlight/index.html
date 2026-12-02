@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burrowlight — live 3D tortoise habitat</title>
+<meta name="description" content="Burrowlight: a concept prototype of a smart habitat monitor for a Sudanese tortoise, with a live 3D view, dig tracking, fence sensors and a clear-roof shelter. Simulated data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#F3F4F6}
+a{color:#0B7F7B}a:hover{color:#075E5B}
+button,select{font-family:inherit;cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #0B7F7B;outline-offset:2px}
+.w3d,.w3d *{transform-style:preserve-3d}
+.w3d div{position:absolute;box-sizing:border-box}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; box-sizing: border-box; padding: clamp(16px, 2.4vw, 32px); background: #F3F4F6; color: #17191C; font-family: Inter, Heebo, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="max-width: 1376px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px">
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <a href="/" style="font-size: 13px; font-weight: 600; text-decoration: none">← islamhassadya.com</a>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', Heebo, sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.01em">Burrowlight</h1>
+    <div style="font-size: 14px; color: #5E646C">Live 3D habitat monitor for a Sudanese tortoise · concept prototype, simulated data · <span lang="he" dir="rtl">מערכת ניטור חכמה לסביבת צבים</span></div>
+  </div>
+  <div style="display: flex; align-items: center; gap: 10px">
+    <div style="padding: 0 14px; height: 44px; display: flex; align-items: center; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5E8; font-size: 14px; color: #5E646C">Demo clock&nbsp;<span id="clock" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; color: #17191C; font-variant-numeric: tabular-nums">07:00</span></div>
+    <button id="pauseBtn" style="min-width: 96px; height: 44px; padding: 0 18px; border-radius: 12px; border: none; background: #17191C; color: #FFFFFF; font-size: 14px; font-weight: 600">Pause</button>
+  </div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<main style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+  <section id="scene" style="position: relative; overflow: hidden; border-radius: 20px; border: 1px solid #DDE0E4; background: #E9EBEE; height: 680px">
+
+    <div id="world" class="w3d" role="img" aria-label="3D view of the tortoise enclosure: shelter with a clear roof, digging sandbox with a camera, pond, trees and a sensor boundary" style="position: absolute; left: 50%; top: 55%; width: 720px; height: 520px; margin: -260px 0 0 -360px">
+      <div style="inset: -34px; background: #EFE9DA; border: 1px solid #D8CFB8; border-radius: 10px"></div>
+      <div id="fixed" style="left: 0; top: 0"></div>
+      <div style="left: 66px; top: 66px; width: 238px; height: 216px; transform-origin: 0 0; transform: translateZ(90px) rotateY(-6.7deg); background: rgba(255, 255, 255, 0.24); border: 3px solid rgba(255, 255, 255, 0.95); box-shadow: inset 0 0 0 1px rgba(120, 140, 160, 0.5)"></div>
+      <div id="shadeCloth" style="display: none; left: 66px; top: 66px; width: 119px; height: 216px; transform-origin: 0 0; transform: translateZ(93px) rotateY(-6.7deg); background: repeating-linear-gradient(90deg, rgba(38, 50, 62, 0.66) 0 6px, rgba(38, 50, 62, 0.48) 6px 12px)"></div>
+      <div style="left: 530px; top: 66px; width: 160px; height: 8px; background: #B9B3A7; transform-origin: 0 50%; transform: translateZ(230px) rotateZ(114.6deg)"></div>
+      <div id="dyn" style="left: 0; top: 0"></div>
+    </div>
+
+    <div id="plan" style="display: none; position: absolute; inset: 0; padding: 72px 16px 16px; box-sizing: border-box; align-items: center; justify-content: center; background: #0F172A">
+      <img src="plan.svg" alt="Architectural drawing of the habitat: plan view, front section and the three subsystems" style="max-width: 100%; max-height: 100%; border-radius: 8px">
+    </div>
+
+    <div id="pill" style="position: absolute; white-space: nowrap; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5E8; left: 16px; top: 16px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; font-size: 14px; font-weight: 600">
+      <span id="pillDot" style="width: 10px; height: 10px; border-radius: 50%; background: #8A9099"></span><span id="pillText">Resting · Shelter</span>
+    </div>
+
+    <div style="position: absolute; white-space: nowrap; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5E8; right: 16px; top: 16px; display: flex; gap: 4px; padding: 4px">
+      <button id="liveBtn" aria-pressed="true" style="height: 44px; padding: 0 16px; border-radius: 9px; border: none; font-size: 14px; font-weight: 600">3D live</button>
+      <button id="planBtn" aria-pressed="false" style="height: 44px; padding: 0 16px; border-radius: 9px; border: none; font-size: 14px; font-weight: 600">Plan drawing</button>
+    </div>
+
+    <div id="viewCtl" style="position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; pointer-events: none">
+      <div style="pointer-events: auto; display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5E8">
+        <label for="yaw" style="font-size: 14px; font-weight: 600">Rotate view</label>
+        <input id="yaw" type="range" min="-180" max="180" step="1" value="-45" style="width: 140px; height: 44px; accent-color: #0B7F7B">
+      </div>
+      <div style="pointer-events: auto; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5E8">
+        <label for="boundary" style="font-size: 14px; font-weight: 600">Boundary</label>
+        <select id="boundary" style="height: 36px; border-radius: 8px; border: 1px solid #CBD0D6; background: #FFFFFF; color: #17191C; font-size: 14px; padding: 0 8px">
+          <option>Clear panels</option><option>Wooden rails</option><option>Stone wall</option><option>Hedge</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+    <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; margin-bottom: 6px">Activity log</h2>
+    <div id="log"></div>
+  </section>
+</main>
+
+<aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+  <section style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px" aria-live="off">
+    <div style="font-size: 13px; color: #5E646C">Right now</div>
+    <div id="activity" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.15">Resting</div>
+    <div id="zoneName" style="font-size: 15px; font-weight: 600">Shelter</div>
+    <div id="detail" style="font-size: 14px; color: #5E646C"></div>
+  </section>
+
+  <section style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px">Sandbox camera</h2>
+      <span lang="he" dir="rtl" style="font-size: 13px; color: #5E646C">ארגז חול לחפירה</span>
+    </div>
+    <div id="cvStatus" style="font-size: 15px; font-weight: 600"></div>
+    <div style="height: 12px; border-radius: 6px; background: #EEF0F2; overflow: hidden">
+      <div id="depthBar" style="height: 100%; border-radius: 6px; background: #D97706; width: 0"></div>
+    </div>
+    <div id="depthText" style="font-size: 14px; color: #5E646C"></div>
+    <button id="fillBtn" style="min-height: 48px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600"></button>
+    <div style="font-size: 13px; color: #5E646C">Fill the burrow once he walks away. He comes back to fresh sand and keeps digging. Burrows filled today: <span id="fills">0</span></div>
+  </section>
+
+  <section style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px">Fence sensors</h2>
+      <span lang="he" dir="rtl" style="font-size: 13px; color: #5E646C">גדר חכמה</span>
+    </div>
+    <div id="fenceStatus" style="font-size: 15px; font-weight: 600"></div>
+    <div style="font-size: 14px; color: #5E646C">Motion beam 14 cm above the ground, all four sides. Alerts today: <span id="alerts">0</span></div>
+  </section>
+
+  <section style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px">Shelter roof</h2>
+      <span lang="he" dir="rtl" style="font-size: 13px; color: #5E646C">מחסה עם גג שקוף</span>
+    </div>
+    <div style="font-size: 14px; color: #5E646C">Clear roof, so you can always see where he is inside.</div>
+    <button id="shadeBtn" aria-pressed="false" style="min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid #CBD0D6; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; font-weight: 600"><span>Partial shade · <span lang="he" dir="rtl">הצללה חלקית</span></span><span id="shadeLabel">Off</span></button>
+  </section>
+</aside>
+
+</div>
+</div>
+</div>
+
+<script>
+/* Tiny stand-in for the design tool's component base, so the same logic runs on a plain page. */
+class DCLogic {
+  constructor() { this.props = { boundary: 'Clear panels' }; }
+  setState(p) { Object.assign(this.state, p); paint(); }
+}
+
+class Component extends DCLogic {
+  state = { n: 0, paused: false, yaw: -45, shade: false, tab: 'live', vw: 0 };
+
+  model() {
+    if (!this.m) this.m = { clock: 0, leg: 0, x: 230, y: 130, z: 0, h: 0, depth: 0, digging: false, walking: false, act: 'rest', trail: [], tAcc: 0, alerts: 0, fills: 0, full: false, log: [{ time: '07:00', text: 'Resting in the shelter', dot: '#8A9099' }] };
+    return this.m;
+  }
+
+  route() {
+    if (this.r) return this.r;
+    var seq = [
+      { wait: 3, act: 'rest', ev: 'home' },
+      { to: [280, 173, 0] }, { to: [322, 173, 36], ev: 'portal' }, { to: [464, 214, 36] },
+      { wait: 9, act: 'dig', ev: 'dig' },
+      { to: [322, 173, 36], ev: 'leftdig' }, { to: [280, 173, 0] }, { to: [180, 182, 0] }, { to: [40, 182, 0], ev: 'out' },
+      { to: [60, 400, 0] }, { to: [360, 420, 0] }, { to: [484, 430, 0] }, { wait: 2.5, act: 'drink', ev: 'drink' }, { to: [470, 496, 0] },
+      { wait: 3, act: 'alert', ev: 'fence' },
+      { to: [420, 420, 0] }, { to: [60, 400, 0] }, { to: [40, 182, 0] }, { to: [180, 182, 0] }, { to: [230, 130, 0] }
+    ];
+    var legs = [], p = [230, 130, 0], t = 0;
+    seq.forEach(function (s) {
+      var leg;
+      if (s.to) {
+        var dx = s.to[0] - p[0], dy = s.to[1] - p[1];
+        leg = { walk: true, from: p, to: s.to, dur: Math.sqrt(dx * dx + dy * dy) / 55, ang: Math.atan2(dy, dx) * 180 / Math.PI, ev: s.ev };
+        p = s.to;
+      } else leg = { from: p, to: p, dur: s.wait, act: s.act, ev: s.ev };
+      leg.start = t; t += leg.dur; leg.end = t; legs.push(leg);
+    });
+    this.r = { legs: legs, total: t };
+    return this.r;
+  }
+
+  stamp(c) {
+    var mm = 420 + Math.floor(c), h = Math.floor(mm / 60) % 24, mi = mm % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+  }
+
+  note(text, dot) {
+    var m = this.model();
+    m.log.unshift({ time: this.stamp(m.clock), text: text, dot: dot });
+    m.log = m.log.slice(0, 6);
+  }
+
+  fire(ev) {
+    var m = this.model();
+    if (ev === 'home' && m.clock > 1) this.note('Back in the shelter, resting', '#8A9099');
+    if (ev === 'portal') this.note('Went through the portal into the sandbox', '#0E9F9A');
+    if (ev === 'dig') {
+      if (m.depth >= 18) this.note('No fresh sand: the old burrow is still open', '#D97706');
+      else this.note(m.depth > 0 ? 'Digging deeper in the open burrow' : 'Started digging a new burrow', '#0E9F9A');
+    }
+    if (ev === 'leftdig' && m.depth > 0) this.note('Left the burrow open at ' + Math.round(m.depth) + ' cm deep', '#D97706');
+    if (ev === 'drink') this.note('Stopped to drink at the pond', '#0E9F9A');
+    if (ev === 'out') this.note('Walked out of the shelter into the yard', '#8A9099');
+    if (ev === 'fence') { m.alerts++; this.note('Fence beam tripped on the south side', '#DC2626'); }
+  }
+
+  step(dt) {
+    var m = this.model(), R = this.route();
+    m.clock += dt;
+    var tt = m.clock % R.total, i = 0;
+    while (i < R.legs.length - 1 && tt >= R.legs[i].end) i++;
+    var leg = R.legs[i], u = leg.dur ? Math.min(1, (tt - leg.start) / leg.dur) : 0;
+    if (i !== m.leg) { m.leg = i; this.fire(leg.ev); }
+    m.walking = !!leg.walk; m.act = leg.walk ? 'walk' : leg.act;
+    m.x = leg.from[0] + (leg.to[0] - leg.from[0]) * u;
+    m.y = leg.from[1] + (leg.to[1] - leg.from[1]) * u;
+    m.z = leg.from[2] + (leg.to[2] - leg.from[2]) * u;
+    var target = leg.walk ? leg.ang : m.h;
+    m.digging = false;
+    if (leg.act === 'drink') target = 4;
+    if (leg.act === 'dig') {
+      if (m.depth < 18) { m.depth = Math.min(18, m.depth + dt * 14 / 9); m.digging = true; target = 16 + Math.sin(m.clock * 7) * 10; }
+      else if (!m.full) { m.full = true; this.note('Reached the bottom of the 18 cm sand bed', '#D97706'); }
+    }
+    var dh = ((target - m.h + 540) % 360) - 180;
+    m.h += dh * Math.min(1, dt * 7);
+    m.tAcc += dt;
+    if (m.walking && m.tAcc > 0.3) { m.tAcc = 0; m.trail.push({ x: m.x, y: m.y, z: m.z }); if (m.trail.length > 45) m.trail.shift(); }
+    this.setState({ n: this.state.n + 1 });
+  }
+
+  componentDidMount() {
+    var self = this;
+    this.lastT = performance.now();
+    this.onResize = function () { self.setState({ vw: window.innerWidth }); };
+    window.addEventListener('resize', this.onResize);
+    var loop = function (now) {
+      self.raf = requestAnimationFrame(loop);
+      var dt = Math.min(0.1, (now - self.lastT) / 1000);
+      self.lastT = now;
+      if (!self.state.paused && self.state.tab === 'live') self.step(dt);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf);
+    window.removeEventListener('resize', this.onResize);
+  }
+
+  flat(l, t, w, h, z, bg, br, bd, op) {
+    var px = function (v) { return (Math.round(v * 10) / 10) + 'px'; };
+    return { l: px(l), t: px(t), w: px(w), h: px(h), z: px(z), bg: bg, br: br || '0', bd: bd || 'none', op: op == null ? 1 : op };
+  }
+
+  fixed() {
+    var kind = this.props.boundary || 'Clear panels';
+    if (this.st && this.stKey === kind) return this.st;
+    var px = function (v) { return v + 'px'; };
+    var woodX = 'repeating-linear-gradient(to bottom, #CFA06A 0 20px, #B98852 20px 22px)';
+    var woodY = 'repeating-linear-gradient(to right, #BE9159 0 20px, #A87A45 20px 22px)';
+    var stops = 'transparent 0 14px, C 14px 30px, transparent 30px 38px, C 38px 54px, transparent 54px 62px, C 62px 78px, transparent 78px';
+    var railX = 'linear-gradient(to bottom, ' + stops.replace(/C/g, '#CFA06A') + ')';
+    var railY = 'linear-gradient(to right, ' + stops.replace(/C/g, '#BE9159') + ')';
+    var fh = 80, fx = railX, fy = railY, thick = 0, topC = '', postC = ['#2B2E32', '#3A3E43'];
+    if (kind === 'Clear panels') {
+      fx = 'linear-gradient(to bottom, rgba(150, 200, 225, 0.22) 0 75px, rgba(255, 255, 255, 0.95) 75px 80px)';
+      fy = 'linear-gradient(to right, rgba(130, 185, 212, 0.26) 0 75px, rgba(255, 255, 255, 0.95) 75px 80px)';
+      postC = ['#8E97A1', '#A4ADB7'];
+    }
+    if (kind === 'Stone wall') {
+      fh = 46; thick = 16; topC = '#D2D4D8';
+      fx = 'repeating-linear-gradient(to bottom, rgba(84, 86, 92, 0.55) 0 2px, transparent 2px 15px), repeating-linear-gradient(to right, rgba(84, 86, 92, 0.4) 0 2px, transparent 2px 32px), #BBBDC2';
+      fy = 'repeating-linear-gradient(to right, rgba(84, 86, 92, 0.55) 0 2px, transparent 2px 15px), repeating-linear-gradient(to bottom, rgba(84, 86, 92, 0.4) 0 2px, transparent 2px 32px), #A9ABB1';
+    }
+    if (kind === 'Hedge') {
+      fh = 58; thick = 18; topC = '#78A85A';
+      fx = 'radial-gradient(rgba(36, 74, 28, 0.55) 2px, transparent 3px) 0 0 / 12px 12px, #5E8F44';
+      fy = 'radial-gradient(rgba(36, 74, 28, 0.55) 2px, transparent 3px) 0 0 / 12px 12px, #527F3B';
+    }
+    var xw = function (l, t, w, h, bg, z, clip) { return { l: px(l), t: px(t), w: px(w), h: px(h), bg: bg, z: px(z || 0), clip: clip || 'none' }; };
+    var yw = function (x, y, len, h, bg, z) { return { l: px(x), t: px(y), w: px(h), h: px(len), bg: bg, z: px(z || 0) }; };
+    var trap = 'polygon(0 0, 100% 0, 100% 100%, 0 77.6%)';
+    var posts = [[0, 0], [240, 0], [480, 0], [720, 0], [0, 260], [720, 260], [0, 520], [240, 520], [480, 520], [720, 520]];
+    var xwalls = [
+      xw(0, 0, 720, fh, fx), xw(0, 520, 720, fh, fx),
+      xw(74, 74, 220, 116, woodX, 0, trap), xw(74, 274, 220, 116, woodX, 0, trap),
+      xw(294, 74, 340, 48, woodX), xw(294, 354, 340, 48, woodX),
+      xw(527, 70, 6, 232, '#B9B3A7')
+    ];
+    var ywalls = [
+      yw(0, 0, 520, fh, fy), yw(720, 0, 520, fh, fy),
+      yw(74, 74, 76, 90, woodY), yw(74, 214, 60, 90, woodY), yw(74, 150, 64, 32, woodY, 58),
+      yw(294, 74, 70, 116, woodY), yw(294, 202, 72, 116, woodY), yw(294, 144, 58, 60, woodY, 56),
+      yw(634, 74, 280, 48, woodY), yw(294, 274, 80, 48, woodY),
+      yw(530, 67, 6, 232, '#A8A296')
+    ];
+    if (thick) {
+      xwalls.push(xw(thick, thick, 720 - 2 * thick, fh, fx), xw(thick, 520 - thick, 720 - 2 * thick, fh, fx));
+      ywalls.push(yw(thick, thick, 520 - 2 * thick, fh, fy), yw(720 - thick, thick, 520 - 2 * thick, fh, fy));
+    } else posts.forEach(function (p) { xwalls.push(xw(p[0] - 5, p[1], 10, 90, postC[0])); ywalls.push(yw(p[0], p[1] - 5, 10, 90, postC[1])); });
+    var fl = this.flat, nature = [];
+    var stack = function (x, y, radii, z0, dz, c0, c1, sq, bd) {
+      radii.forEach(function (r, i) {
+        var k = radii.length > 1 ? i / (radii.length - 1) : 0;
+        var c = 'rgb(' + [0, 1, 2].map(function (j) { return Math.round(c0[j] + (c1[j] - c0[j]) * k); }).join(',') + ')';
+        nature.push(fl(x - r, y - r * sq, r * 2, r * 2 * sq, z0 + i * dz, c, '50%', bd || 'none'));
+      });
+    };
+    [[36, 36, 150, 120], [668, 44, 170, 110], [684, 384, 130, 130], [585, 435, 220, 116], [400, 30, 220, 46], [60, 470, 96, 74], [150, 340, 130, 84]].forEach(function (g) {
+      nature.push(fl(g[0] - g[2] / 2, g[1] - g[3] / 2, g[2], g[3], 0.3, 'radial-gradient(ellipse, rgba(122, 160, 84, 0.6) 0 45%, rgba(122, 160, 84, 0) 72%)', '50%'));
+    });
+    nature.push(fl(516, 399, 138, 72, 0.5, '#D9C79A', '46% 54% 52% 48% / 55% 45% 55% 45%'));
+    nature.push(fl(522, 404, 126, 62, 0.8, 'radial-gradient(ellipse at 40% 35%, #A9DCF2 0 18%, #5FB0DC 60%, #3F8FC0 100%)', '46% 54% 52% 48% / 55% 45% 55% 45%'));
+    var tree = function (x, y, h, radii) {
+      xwalls.push(xw(x - 5, y, 10, h, '#7A5A3A')); ywalls.push(yw(x, y - 5, 10, h, '#684B2E'));
+      stack(x, y, radii, h - 12, 7, [62, 104, 44], [142, 184, 92], 1, '1px solid rgba(40, 70, 28, 0.35)');
+    };
+    tree(36, 36, 128, [34, 56, 68, 72, 64, 48, 26]);
+    tree(668, 44, 150, [30, 50, 62, 58, 44, 24]);
+    tree(684, 384, 110, [24, 40, 48, 42, 24]);
+    tree(340, 24, 92, [20, 34, 40, 34, 18]);
+    [[668, 150, 24], [690, 186, 15], [292, 474, 18], [108, 36, 16]].forEach(function (r) {
+      stack(r[0], r[1], [r[2], r[2] * 0.92, r[2] * 0.74, r[2] * 0.46], 0.5, r[2] * 0.28, [132, 134, 138], [196, 198, 202], 0.8, '1px solid rgba(70, 72, 78, 0.4)');
+    });
+    [[420, 30, 20], [480, 36, 14], [652, 478, 16], [60, 470, 20], [30, 120, 13], [250, 36, 15], [120, 474, 12], [600, 30, 16]].forEach(function (b) {
+      stack(b[0], b[1], [b[2], b[2] * 0.95, b[2] * 0.75, b[2] * 0.45], 1, b[2] * 0.32, [78, 120, 52], [150, 190, 96], 1, '1px solid rgba(40, 70, 28, 0.35)');
+    });
+    [[530, 418], [538, 410], [640, 450], [630, 460]].forEach(function (q) { xwalls.push(xw(q[0], q[1], 4, 30, '#5E8C3A')); });
+    if (thick) nature.push(fl(0, 0, 720, thick, fh, topC), fl(0, 520 - thick, 720, thick, fh, topC), fl(0, thick, thick, 520 - 2 * thick, fh, topC), fl(720 - thick, thick, thick, 520 - 2 * thick, fh, topC));
+    this.stKey = kind;
+    this.st = { xwalls: xwalls, ywalls: ywalls, nature: nature };
+    return this.st;
+  }
+
+  tortoise(m) {
+    var parts = [];
+    var add = function (w, h, tx, ty, z, bg, bd) {
+      parts.push({ w: w.toFixed(1) + 'px', h: h.toFixed(1) + 'px', m: (-h / 2).toFixed(1) + 'px 0 0 ' + (-w / 2).toFixed(1) + 'px', t: 'translate3d(' + tx.toFixed(1) + 'px,' + ty + 'px,' + z.toFixed(1) + 'px)', bg: bg, bd: bd || 'none' });
+    };
+    var sw = m.walking ? Math.sin(m.clock * 9) * 6 : (m.digging ? Math.sin(m.clock * 16) * 5 : 0);
+    [[18, -20, 1], [18, 20, -1], [-18, -20, -1], [-18, 20, 1]].forEach(function (l) {
+      add(16, 13, l[0] + sw * l[2], l[1], 1, '#5B5330'); add(15, 12, l[0] + sw * l[2], l[1], 5, '#6E6539');
+    });
+    add(10, 7, -32, 0, 6, '#6E6539');
+    add(56, 42, 0, 0, 5, '#3F3520');
+    for (var i = 0; i < 10; i++) {
+      var f = Math.sqrt(1 - Math.pow(i / 10.5, 2)), k = i / 9;
+      var c = 'rgb(' + Math.round(96 + 84 * k) + ',' + Math.round(76 + 76 * k) + ',' + Math.round(40 + 50 * k) + ')';
+      add(60 * f, 46 * f, 0, 0, 8 + i * 2.6, c, '1.5px solid rgba(48, 36, 14, 0.55)');
+    }
+    var nod = m.digging ? Math.sin(m.clock * 8) * 2 : 0;
+    add(18, 11, 28, 0, 8, '#6E6539');
+    add(17, 14, 37, 0, 10 + nod, '#7C7342'); add(15, 12, 38, 0, 13 + nod, '#8A804A'); add(10, 9, 39, 0, 16 + nod, '#958B52');
+    add(3, 3, 43, -5, 15 + nod, '#14110A'); add(3, 3, 43, 5, 15 + nod, '#14110A');
+    return parts;
+  }
+
+  renderVals() {
+    var self = this, s = this.state, m = this.model(), S = this.fixed();
+    var px = function (v) { return (Math.round(v * 10) / 10) + 'px'; };
+    var vw = s.vw || window.innerWidth || 1360;
+    var sceneW = vw >= 1028 ? Math.min(vw, 1440) - 64 - 20 - 340 : vw - (vw < 640 ? 34 : 64);
+    var sc = Math.max(0.3, Math.min(1.1, sceneW / 1060));
+    var live = s.tab === 'live';
+    var bb = function (x, y, z) { return 'translate3d(' + px(x) + ',' + px(y) + ',' + px(z) + ') rotateZ(' + (-s.yaw) + 'deg) rotateX(-58deg)'; };
+
+    var inShelter = m.x > 74 && m.x < 294 && m.y > 74 && m.y < 274;
+    var inSand = m.x >= 294 && m.x < 634 && m.y > 74 && m.y < 354;
+    var nearFence = m.x < 34 || m.x > 686 || m.y < 34 || m.y > 486;
+    var zone = inShelter ? 'shelter' : inSand ? 'sand' : nearFence ? 'fence' : 'yard';
+    var dd = Math.sqrt(Math.pow(m.x - 464, 2) + Math.pow(m.y - 214, 2));
+    var tz = m.z - m.depth * 0.9 * Math.max(0, 1 - dd / 45);
+    var alert = m.act === 'alert';
+
+    var fl = this.flat;
+    var beam = 'rgba(25, 181, 176, 0.22)';
+    var hot = 'rgba(220, 38, 38, ' + (0.4 + 0.3 * Math.sin(m.clock * 10)).toFixed(2) + ')';
+    var flats = S.nature.concat([
+      fl(74, 74, 220, 200, 1, 'repeating-linear-gradient(90deg, #E2C596 0 26px, #CDAE7C 26px 28px)'),
+      fl(294, 74, 340, 280, 36, 'radial-gradient(rgba(150, 110, 50, 0.38) 1px, transparent 1.7px) 0 0 / 14px 14px, #DDC391'),
+      fl(8, 4, 704, 30, 28, beam), fl(8, 486, 704, 30, 28, alert ? hot : beam), fl(4, 8, 30, 504, 28, beam), fl(686, 8, 30, 504, 28, beam),
+      fl(384, 134, 160, 160, 36.4, 'transparent', '50%', '2px dashed ' + (m.depth > 0.3 ? '#DC2626' : 'rgba(14, 116, 144, 0.55)'))
+    ]);
+    [[121, 2], [360, 2], [599, 2], [121, 504], [360, 504], [599, 504], [2, 135], [2, 385], [704, 135], [704, 385]].forEach(function (q) {
+      flats.push(fl(q[0], q[1], 14, 14, 30, '#19B5B0', '4px', '2px solid #FFFFFF'));
+    });
+    if (m.depth > 0.3) {
+      var mw = 30 + m.depth * 3, mh = 46 + m.depth * 1.5, hw = 34 + m.depth * 2.4;
+      flats.push(fl(424 - mw / 2, 202 - mh / 2, mw, mh, 37.2, 'radial-gradient(#EFDDB6, #D2B47E)', '50%', 'none', Math.min(1, m.depth / 4)));
+      flats.push(fl(464 - hw / 2, 214 - hw * 0.4, hw, hw * 0.8, 36.8, 'radial-gradient(#3B2A14 0 45%, #7A5A30 75%, #C9A86E 100%)', '50%'));
+    }
+    m.trail.forEach(function (p, i) { flats.push(fl(p.x - 3, p.y - 3, 6, 6, p.z + 1.4, '#0E9F9A', '50%', 'none', (0.15 + 0.6 * i / m.trail.length).toFixed(2))); });
+    flats.push(fl(m.x - 38, m.y - 30, 76, 60, Math.max(m.z, 0) + 0.8, 'radial-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0) 70%)', '50%'));
+    if (m.digging) {
+      for (var i = 0; i < 6; i++) {
+        var p = (m.clock * 1.3 + i / 6) % 1, a = (m.h + 180 + (i - 2.5) * 16) * Math.PI / 180, d = 22 + 48 * p;
+        flats.push(fl(m.x + Math.cos(a) * d - 4, m.y + Math.sin(a) * d - 4, 8, 8, 40 + 130 * p * (1 - p), '#DDC391', '50%', '1px solid #B99A62', (1 - p).toFixed(2)));
+      }
+    }
+
+    var activity = m.act === 'drink' ? 'Drinking' : m.act === 'walk' ? 'Walking' : m.act === 'dig' ? (m.digging ? 'Digging' : 'No sand left to dig') : alert ? 'At the fence' : 'Resting';
+    var zoneName = { shelter: 'Shelter', sand: 'Digging sandbox', fence: 'Fence line', yard: 'Open yard' }[zone];
+    var detail = zone === 'shelter' ? 'Seen through the clear roof.' : zone === 'sand' ? 'The overhead camera is watching the sand.' : zone === 'fence' ? 'Close to the fence: the motion beam has picked him up.' : 'Walking in the open yard.';
+    var tone = alert ? '#DC2626' : m.act === 'dig' ? '#D97706' : m.act === 'walk' || m.act === 'drink' ? '#0E9F9A' : '#8A9099';
+    if (m.act === 'drink') { zoneName = 'By the pond'; detail = 'Drinking at the water.'; }
+    var open = m.depth > 0.3, canFill = open && zone !== 'sand';
+
+    return {
+      clock: this.stamp(m.clock), pauseLabel: s.paused ? 'Play' : 'Pause',
+      togglePause: function () { self.setState({ paused: !s.paused }); },
+      sceneH: Math.round(640 * sc + 64 + (vw < 640 ? 250 : 0)) + 'px',
+      pillTop: vw < 640 ? '80px' : '16px',
+      worldT: 'scale(' + sc.toFixed(3) + ') rotateX(58deg) rotateZ(' + s.yaw + 'deg)',
+      isLive: live, isPlan: !live,
+      showLive: function () { self.setState({ tab: 'live' }); }, showPlan: function () { self.setState({ tab: 'plan' }); },
+      liveBg: live ? '#17191C' : 'transparent', liveFg: live ? '#FFFFFF' : '#17191C',
+      planBg: live ? 'transparent' : '#17191C', planFg: live ? '#17191C' : '#FFFFFF',
+      yaw: s.yaw, onYaw: function (e) { self.setState({ yaw: +e.target.value }); },
+      flats: flats, xwalls: S.xwalls, ywalls: S.ywalls,
+      shade: s.shade, toggleShade: function () { self.setState({ shade: !s.shade }); },
+      shadeLabel: s.shade ? 'On' : 'Off', shadeBg: s.shade ? '#17191C' : '#FFFFFF', shadeFg: s.shade ? '#FFFFFF' : '#17191C',
+      camT: bb(464, 214, 214), coneOp: zone === 'sand' || open ? 1 : 0.35,
+      tortT: 'translate3d(' + px(m.x) + ',' + px(m.y) + ',' + px(tz) + ') rotateZ(' + m.h.toFixed(1) + 'deg) rotateY(' + (m.digging ? 12 : 0) + 'deg)',
+      tort: this.tortoise(m),
+      labels: [
+        { t: bb(m.x, m.y, tz + 64), text: activity, bg: tone === '#8A9099' ? '#17191C' : tone === '#0E9F9A' ? '#0B7F7B' : tone === '#D97706' ? '#9A4B06' : '#B91C1C', fg: '#FFFFFF' },
+        { t: bb(140, 120, 160), text: 'Shelter · clear roof', bg: '#FFFFFF', fg: '#17191C' },
+        { t: bb(590, 330, 76), text: 'Digging sandbox', bg: '#FFFFFF', fg: '#17191C' },
+        { t: bb(585, 435, 30), text: 'Water', bg: '#FFFFFF', fg: '#17191C' },
+        { t: bb(464, 214, 262), text: 'Camera', bg: '#FFFFFF', fg: '#17191C' }
+      ],
+      activity: activity, zoneName: zoneName, detail: detail, toneDot: tone, log: m.log,
+      cvStatus: !open ? 'Sand is level: no open burrow' : zone === 'sand' ? 'Burrow in progress' : 'Open burrow: needs filling',
+      cvColor: !open ? '#0B7F7B' : '#9A4B06',
+      depthPct: (m.depth / 18 * 100).toFixed(1) + '%',
+      depthText: 'Burrow depth ' + Math.round(m.depth) + ' cm of the 18 cm sand bed',
+      fillDisabled: !canFill,
+      fillLabel: canFill ? 'Mark burrow as filled' : open ? 'Wait until he leaves the sandbox' : 'Nothing to fill',
+      fillBg: canFill ? '#0B7F7B' : '#EEF0F2', fillFg: canFill ? '#FFFFFF' : '#5E646C',
+      fill: function () {
+        if (!canFill) return;
+        m.depth = 0; m.full = false; m.fills++;
+        self.note('Burrow filled: camera confirms the sand is level', '#0E9F9A');
+        self.setState({ n: s.n + 1 });
+      },
+      fills: m.fills, alerts: m.alerts,
+      fenceStatus: alert ? 'Beam tripped: south side' : 'All 10 sensors clear', fenceColor: alert ? '#B91C1C' : '#0B7F7B'
+    };
+  }
+}
+
+var c = new Component(), last = null, cache = {}, fixedOf = null;
+var $ = function (id) { return document.getElementById(id); };
+var set = function (id, prop, val) {
+  var k = id + '.' + prop;
+  if (cache[k] === val) return;
+  cache[k] = val;
+  if (prop === 'text') $(id).textContent = val; else $(id).style[prop] = val;
+};
+var flatHtml = function (f) {
+  return '<div style="left:' + f.l + ';top:' + f.t + ';width:' + f.w + ';height:' + f.h + ';background:' + f.bg + ';border:' + f.bd + ';border-radius:' + f.br + ';opacity:' + f.op + ';transform:translateZ(' + f.z + ')"></div>';
+};
+
+function paint() {
+  var v = c.renderVals(), S = c.st, n = S.nature.length;
+  last = v;
+  if (fixedOf !== S) {
+    fixedOf = S;
+    $('fixed').innerHTML = S.nature.map(flatHtml).join('') +
+      S.xwalls.map(function (w) { return '<div style="transform-origin:0 0;left:' + w.l + ';top:' + w.t + ';width:' + w.w + ';height:' + w.h + ';background:' + w.bg + ';clip-path:' + w.clip + ';transform:translateZ(' + w.z + ') rotateX(90deg)"></div>'; }).join('') +
+      S.ywalls.map(function (w) { return '<div style="transform-origin:0 0;left:' + w.l + ';top:' + w.t + ';width:' + w.w + ';height:' + w.h + ';background:' + w.bg + ';transform:translateZ(' + w.z + ') rotateY(-90deg)"></div>'; }).join('');
+  }
+  if (v.isLive) {
+    $('dyn').innerHTML = v.flats.slice(n).map(flatHtml).join('') +
+      '<div style="left:0;top:0;width:0;height:0;transform:' + v.camT + '">' +
+        '<div style="left:-80px;top:8px;width:160px;height:150px;clip-path:polygon(50% 0,0 100%,100% 100%);background:linear-gradient(to bottom,rgba(14,165,233,.42),rgba(14,165,233,.04));opacity:' + v.coneOp + '"></div>' +
+        '<div style="left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,#C2C7CD);border:1px solid #9AA0A8"></div>' +
+        '<div style="left:-9px;top:0;width:18px;height:18px;border-radius:50%;background:#1E2226;border:2px solid #38BDF8"></div>' +
+      '</div>' +
+      '<div style="left:0;top:0;width:0;height:0;transform:' + v.tortT + '">' +
+        v.tort.map(function (p) { return '<div style="border-radius:50%;width:' + p.w + ';height:' + p.h + ';margin:' + p.m + ';background:' + p.bg + ';border:' + p.bd + ';transform:' + p.t + '"></div>'; }).join('') +
+      '</div>' +
+      v.labels.map(function (b) { return '<div style="left:0;top:0;width:0;height:0;transform:' + b.t + '"><div style="transform:translate(-50%,-100%);white-space:nowrap;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:' + b.bg + ';color:' + b.fg + '">' + b.text + '</div></div>'; }).join('');
+  }
+  set('scene', 'height', v.sceneH);
+  set('world', 'transform', v.worldT);
+  set('world', 'display', v.isLive ? 'block' : 'none');
+  set('plan', 'display', v.isLive ? 'none' : 'flex');
+  set('viewCtl', 'display', v.isLive ? 'flex' : 'none');
+  set('shadeCloth', 'display', v.shade ? 'block' : 'none');
+  set('pill', 'top', v.pillTop);
+  set('pillDot', 'background', v.toneDot);
+  set('pillText', 'text', v.activity + ' · ' + v.zoneName);
+  set('clock', 'text', v.clock);
+  set('pauseBtn', 'text', v.pauseLabel);
+  set('liveBtn', 'background', v.liveBg); set('liveBtn', 'color', v.liveFg);
+  set('planBtn', 'background', v.planBg); set('planBtn', 'color', v.planFg);
+  $('liveBtn').setAttribute('aria-pressed', v.isLive); $('planBtn').setAttribute('aria-pressed', v.isPlan);
+  set('activity', 'text', v.activity); set('zoneName', 'text', v.zoneName); set('detail', 'text', v.detail);
+  set('cvStatus', 'text', v.cvStatus); set('cvStatus', 'color', v.cvColor);
+  set('depthBar', 'width', v.depthPct); set('depthText', 'text', v.depthText);
+  set('fillBtn', 'text', v.fillLabel); set('fillBtn', 'background', v.fillBg); set('fillBtn', 'color', v.fillFg);
+  $('fillBtn').disabled = v.fillDisabled;
+  set('fills', 'text', String(v.fills)); set('alerts', 'text', String(v.alerts));
+  set('fenceStatus', 'text', v.fenceStatus); set('fenceStatus', 'color', v.fenceColor);
+  set('shadeBtn', 'background', v.shadeBg); set('shadeBtn', 'color', v.shadeFg); set('shadeLabel', 'text', v.shadeLabel);
+  $('shadeBtn').setAttribute('aria-pressed', v.shade);
+  var key = v.log.map(function (e) { return e.time + e.text; }).join('|');
+  if (cache.log !== key) {
+    cache.log = key;
+    $('log').innerHTML = v.log.map(function (e) {
+      return '<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #EEF0F2;font-size:14px"><span style="flex:none;width:10px;height:10px;border-radius:50%;background:' + e.dot + '"></span><span style="flex:none;width:48px;color:#5E646C;font-variant-numeric:tabular-nums">' + e.time + '</span><span style="min-width:0">' + e.text + '</span></div>';
+    }).join('');
+  }
+}
+
+$('pauseBtn').addEventListener('click', function () { last.togglePause(); });
+$('liveBtn').addEventListener('click', function () { last.showLive(); });
+$('planBtn').addEventListener('click', function () { last.showPlan(); });
+$('fillBtn').addEventListener('click', function () { last.fill(); });
+$('shadeBtn').addEventListener('click', function () { last.toggleShade(); });
+$('yaw').addEventListener('input', function (e) { last.onYaw(e); });
+$('boundary').addEventListener('change', function (e) { c.props.boundary = e.target.value; paint(); });
+
+paint();
+c.componentDidMount();
+</script>
+</body>
+</html>

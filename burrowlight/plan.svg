@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.8" />
+    </pattern>
+    <pattern id="majorGrid" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid)" />
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#334155" stroke-width="1.2" />
+    </pattern>
+    <pattern id="sandDots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="4" r="0.9" fill="#d97706" opacity="0.45" />
+      <circle cx="9" cy="9" r="0.8" fill="#b45309" opacity="0.4" />
+    </pattern>
+    <linearGradient id="sensorBeam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.03" />
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#94a3b8" />
+    </marker>
+    <marker id="calloutDot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6">
+      <circle cx="5" cy="5" r="3.5" fill="#38bdf8" />
+    </marker>
+  </defs>
+
+  
+  <rect width="1200" height="760" fill="#0f172a" />
+  <rect width="1200" height="760" fill="url(#majorGrid)" />
+  <rect x="20" y="20" width="1160" height="720" fill="none" stroke="#475569" stroke-width="2" />
+
+  
+  <rect x="20" y="20" width="1160" height="58" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+  <text x="42" y="46" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="1">
+    SMART TORTOISE HABITAT MONITORING SYSTEM — UNIFIED ARCHITECTURAL DRAWING
+  </text>
+  <text x="42" y="66" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+    SCALE 1:20  |  UNITS: CM  |  SUBSYSTEMS: (1) CAMERA DIGGING SANDBOX  (2) TRANSPARENT-ROOF SHELTER  (3) MOTION-SENSOR FENCE
+  </text>
+  <text x="1158" y="54" text-anchor="end" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">
+    מערכת ניטור חכמה לסביבת צבים
+  </text>
+
+  
+  <text x="45" y="110" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0.8">
+    A. TOP-DOWN PLAN VIEW (מבט על)
+  </text>
+
+  
+  <g transform="translate(110, 145)">
+    
+    <rect x="8" y="8" width="524" height="26" fill="url(#sensorBeam)" />
+    <rect x="8" y="356" width="524" height="26" fill="#06b6d4" opacity="0.18" />
+    <rect x="8" y="8" width="26" height="374" fill="#06b6d4" opacity="0.18" />
+    <rect x="506" y="8" width="26" height="374" fill="#06b6d4" opacity="0.18" />
+
+    
+    <rect x="0" y="0" width="540" height="390" fill="none" stroke="#d97706" stroke-width="8" />
+    <rect x="0" y="0" width="540" height="390" fill="none" stroke="#92400e" stroke-width="2" />
+
+    
+    <g fill="#1e293b" stroke="#64748b" stroke-width="1.5">
+      <rect x="-7" y="-7" width="14" height="14" />
+      <rect x="173" y="-7" width="14" height="14" />
+      <rect x="353" y="-7" width="14" height="14" />
+      <rect x="533" y="-7" width="14" height="14" />
+      <rect x="-7" y="188" width="14" height="14" />
+      <rect x="533" y="188" width="14" height="14" />
+      <rect x="-7" y="383" width="14" height="14" />
+      <rect x="173" y="383" width="14" height="14" />
+      <rect x="353" y="383" width="14" height="14" />
+      <rect x="533" y="383" width="14" height="14" />
+    </g>
+
+    
+    <g fill="#06b6d4" stroke="#ecfeff" stroke-width="1">
+      <rect x="82" y="4" width="18" height="6" rx="2" />
+      <rect x="261" y="4" width="18" height="6" rx="2" />
+      <rect x="440" y="4" width="18" height="6" rx="2" />
+      <rect x="82" y="380" width="18" height="6" rx="2" />
+      <rect x="261" y="380" width="18" height="6" rx="2" />
+      <rect x="440" y="380" width="18" height="6" rx="2" />
+      <rect x="4" y="92" width="6" height="18" rx="2" />
+      <rect x="4" y="280" width="6" height="18" rx="2" />
+      <rect x="530" y="92" width="6" height="18" rx="2" />
+      <rect x="530" y="280" width="6" height="18" rx="2" />
+    </g>
+
+    
+    <rect x="55" y="55" width="165" height="150" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-width="2.5" />
+    <line x1="55" y1="55" x2="220" y2="205" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="4 4" />
+    <line x1="220" y1="55" x2="55" y2="205" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="4 4" />
+    <text x="137" y="82" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-size="11" font-weight="600">
+      TRANSPARENT POLYCARBONATE ROOF
+    </text>
+
+    
+    <g transform="translate(125, 132)">
+      <ellipse cx="0" cy="0" rx="16" ry="12" fill="#4d7c0f" stroke="#a3e635" stroke-width="1.5" />
+      <circle cx="19" cy="0" r="4.5" fill="#65a30d" />
+      <circle cx="-11" cy="-11" r="3" fill="#65a30d" />
+      <circle cx="-11" cy="11" r="3" fill="#65a30d" />
+      <circle cx="10" cy="-11" r="3" fill="#65a30d" />
+      <circle cx="10" cy="11" r="3" fill="#65a30d" />
+    </g>
+
+    
+    <rect x="216" y="108" width="8" height="44" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
+
+    
+    <rect x="220" y="55" width="180" height="150" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="2.5" />
+    <rect x="226" y="61" width="168" height="138" fill="url(#sandDots)" />
+
+    
+    <circle cx="322" cy="130" r="46" fill="none" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="5 3" />
+    <ellipse cx="322" cy="130" rx="18" ry="13" fill="#92400e" fill-opacity="0.45" stroke="#fbbf24" stroke-width="1.2" />
+    <text x="322" y="186" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-size="10">
+      CV BURROW ZONE
+    </text>
+
+    
+    <rect x="392" y="47" width="12" height="12" fill="#e2e8f0" />
+    <line x1="398" y1="53" x2="322" y2="130" stroke="#e2e8f0" stroke-width="4" />
+    <circle cx="322" cy="130" r="9" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+
+    
+    <g transform="translate(360, 315) rotate(65)">
+      <ellipse cx="0" cy="0" rx="15" ry="11" fill="#4d7c0f" stroke="#a3e635" stroke-width="1.5" />
+      <circle cx="18" cy="0" r="4" fill="#65a30d" />
+    </g>
+
+    
+    <line x1="0" y1="-22" x2="540" y2="-22" stroke="#94a3b8" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="270" y="-28" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI, Arial" font-size="11">360 cm (Total Enclosure Width)</text>
+
+    <line x1="-24" y1="0" x2="-24" y2="390" stroke="#94a3b8" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="-32" y="195" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI, Arial" font-size="11" transform="rotate(-90 -32 195)">260 cm (Depth)</text>
+  </g>
+
+  
+  <text x="45" y="575" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0.8">
+    B. FRONT CROSS-SECTION ELEVATION (חתך חזית)
+  </text>
+
+  <g transform="translate(110, 595)">
+    
+    <line x1="-20" y1="115" x2="560" y2="115" stroke="#64748b" stroke-width="2.5" />
+
+    
+    <rect x="0" y="35" width="12" height="80" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+    <rect x="528" y="35" width="12" height="80" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+    <rect x="12" y="88" width="516" height="8" fill="#06b6d4" fill-opacity="0.35" stroke="#06b6d4" stroke-width="1" />
+    <text x="475" y="82" text-anchor="middle" fill="#22d3ee" font-family="Segoe UI, Arial" font-size="10">Sensor Beam H=14cm</text>
+
+    
+    <polygon points="55,62 220,48 220,115 55,115" fill="#78350f" fill-opacity="0.55" stroke="#d97706" stroke-width="2" />
+    <polygon points="50,62 225,47 225,53 50,68" fill="#38bdf8" fill-opacity="0.65" stroke="#bae6fd" stroke-width="1.5" />
+    <text x="137" y="95" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial" font-size="11">Shelter (H=58cm)</text>
+
+    
+    <rect x="220" y="82" width="180" height="33" fill="#b45309" fill-opacity="0.55" stroke="#f59e0b" stroke-width="2" />
+    <rect x="394" y="8" width="8" height="107" fill="#cbd5e1" />
+    <rect x="320" y="8" width="82" height="7" fill="#cbd5e1" />
+    <path d="M 314 15 L 330 15 L 327 25 L 317 25 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+    
+    <polygon points="322,25 255,82 389,82" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 3" />
+    <text x="310" y="103" text-anchor="middle" fill="#fef3c7" font-family="Segoe UI, Arial" font-size="11">Digging Sandbox</text>
+  </g>
+
+  
+  <g transform="translate(700, 105)">
+    <rect x="0" y="0" width="460" height="610" rx="8" fill="#1e293b" fill-opacity="0.85" stroke="#334155" stroke-width="1.5" />
+    <text x="24" y="34" fill="#f8fafc" font-family="Segoe UI, Arial" font-size="15" font-weight="700">
+      SYSTEM ARCHITECTURE &amp; CALLOUTS
+    </text>
+    <line x1="24" y1="46" x2="436" y2="46" stroke="#334155" stroke-width="1.2" />
+
+    
+    <rect x="24" y="66" width="412" height="150" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
+    <text x="40" y="92" fill="#fbbf24" font-family="Segoe UI, Arial" font-size="13" font-weight="700">
+      1. CAMERA-MONITORED DIGGING SANDBOX
+    </text>
+    <text x="420" y="92" text-anchor="end" fill="#fcd34d" font-family="Segoe UI, Arial" font-size="12">
+      ארגז חול לחפירה עם מצלמה
+    </text>
+    <text x="40" y="116" fill="#cbd5e1" font-family="Segoe UI, Arial" font-size="12">• Dimensions: 120 × 100 × 24 cm cedar frame, 18 cm fine sand bed.</text>
+    <text x="40" y="138" fill="#cbd5e1" font-family="Segoe UI, Arial" font-size="12">• Overhead IP66 Dome Camera mounted at H = 115 cm.</text>
+    <text x="40" y="160" fill="#cbd5e1" font-family="Segoe UI, Arial" font-size="12">• Computer Vision checks sand surface texture &amp; depth delta</text>
+    <text x="48" y="178" fill="#94a3b8" font-family="Segoe UI, Arial" font-size="11.5">to verify burrows are fully closed after nesting (לוודא שסוגרים את הבורות).</text>
+
+    
+    <rect x="24" y="234" width="412" height="145" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+    <text x="40" y="260" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="13" font-weight="700">
+      2. TRANSPARENT-ROOF SHELTER
+    </text>
+    <text x="420" y="260" text-anchor="end" fill="#bae6fd" font-family="Segoe UI, Arial" font-size="12">
+      מחסה עם גג שקוף
+    </text>
+    <text x="40" y="284" fill="#cbd5e1" font-family="Segoe UI, Arial" font-size="12">• Dimensions: 110 × 100 cm, sloped height 45 cm → 58 cm.</text>
+    <text x="40" y="306" fill="#cbd5e1" font-family="Segoe UI, Arial" font-size="12">• UV-stabilized clear polycarbonate top panel for non-invasive</text>
+    <text x="48" y="324" fill="#94a3b8" font-family="Segoe UI, Arial" font-size="11.5">visual tracking of the tortoise inside (לדעת את מיקום הצב).</text>
+    <text x="40" y="346" fill="#cbd5e1" font-family="Segoe UI, Arial" font-size="12">• Direct 32 × 28 cm pass-through portal into the digging sandbox.</text>
+
+    
+    <rect x="24" y="397" width="412" height="155" rx="6" fill="#0f172a" stroke="#06b6d4" stroke-width="1.5" />
+    <text x="40" y="423" fill="#22d3ee" font-family="Segoe UI, Arial" font-size="13" font-weight="700">
+      3. SMART MOTION-SENSOR PERIMETER FENCE
+    </text>
+    <text x="420" y="423" text-anchor="end" fill="#a5f3fc" font-family="Segoe UI, Arial" font-size="12">
+      גדר חכמה עם חיישן תנועה
+    </text>
+    <text x="40" y="447" fill="#cbd5e1" font-family="Segoe UI, Arial" font-size="12">• Full 360 × 260 cm modular cedar &amp; aluminum enclosure.</text>
+    <text x="40" y="469" fill="#cbd5e1" font-family="Segoe UI, Arial" font-size="12">• Low-mounted PIR + IR break-beam array at H = 14 cm.</text>
+    <text x="40" y="491" fill="#cbd5e1" font-family="Segoe UI, Arial" font-size="12">• Triggers instant mobile/dashboard alerts upon perimeter</text>
+    <text x="48" y="509" fill="#94a3b8" font-family="Segoe UI, Arial" font-size="11.5">approach, climbing attempt, or predator intrusion.</text>
+
+    
+    <text x="230" y="582" text-anchor="middle" fill="#64748b" font-family="Segoe UI, Arial" font-size="11">
+      Integrated 12V Low-Voltage PoE / Solar Hub  •  Unified Enclosure Layout
+    </text>
+  </g>
+</svg>
