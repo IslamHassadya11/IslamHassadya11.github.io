@@ -3,130 +3,282 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Burrowlight — live 3D tortoise habitat</title>
-<meta name="description" content="Burrowlight: a concept prototype of a smart habitat monitor for a Sudanese tortoise, with a live 3D view, dig tracking, fence sensors and a clear-roof shelter. Simulated data.">
+<title>Burrowlight — a smart habitat for a digging tortoise</title>
+<meta name="description" content="Burrowlight is a Tech 4 Lab course project: a smart habitat concept for a Sudanese tortoise, with a live 3D prototype, the issue behind it, the design thinking and every prototype from first drawing to 3D. Simulated data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=Heebo:wght@400;600&display=swap">
 <style>
-body{margin:0;background:#F3F4F6}
-a{color:#0B7F7B}a:hover{color:#075E5B}
+:root{--ink:#2A1533;--sun:#FFC83D;--ember:#F26B21;--leaf:#1F9D62;--leafd:#12704A;--water:#2A7DE1;--mist:#F7F3FB;--muted:#5F5068}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--mist);color:var(--ink);font-family:Figtree,Heebo,system-ui,sans-serif;font-size:17px;line-height:1.55}
+h1,h2,h3{font-family:'Bricolage Grotesque',Heebo,system-ui,sans-serif;margin:0;line-height:1.04;letter-spacing:-.02em}
+p{margin:0}
+a{color:inherit}
 button,select{font-family:inherit;cursor:pointer}
 button:disabled{cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #0B7F7B;outline-offset:2px}
+:focus-visible{outline:3px solid var(--water);outline-offset:3px}
+.wrap{max-width:1376px;margin:0 auto;padding:0 clamp(16px,2.4vw,32px)}
+
+.hero{position:relative;overflow:hidden;background:var(--sun);padding:20px 0 150px}
+.hero::after{content:"";position:absolute;right:-60px;bottom:-10px;width:min(640px,70vw);aspect-ratio:2/1;border-radius:999px 999px 0 0;background:repeating-radial-gradient(circle at 50% 100%,transparent 0 24px,rgba(242,107,33,.6) 24px 29px)}
+.top{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 20px;font-weight:600;font-size:15px}
+.top a{text-decoration:none;padding:10px 0;display:inline-block}
+.top a:hover{text-decoration:underline}
+.top .links{display:flex;flex-wrap:wrap;gap:0 22px}
+.course{position:relative;z-index:1;display:inline-block;margin-top:clamp(28px,5vw,64px);padding:7px 16px;border-radius:999px;background:var(--ink);color:var(--sun);font-weight:700;font-size:15px}
+.hero h1{position:relative;z-index:1;font-size:clamp(60px,12.5vw,176px);font-weight:800;margin:14px 0 12px -.04em}
+.lede{position:relative;z-index:1;max-width:31em;font-size:clamp(18px,1.6vw,22px);font-weight:500}
+.hebrew{position:relative;z-index:1;margin-top:10px;font-family:Heebo,sans-serif;font-weight:600;font-size:17px;text-align:left}
+
+.live{position:relative;z-index:2;margin-top:-104px;display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.live main{flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.live aside{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:16px}
+#scene{position:relative;overflow:hidden;border-radius:28px;border:3px solid var(--ink);background:#CBE9F8;box-shadow:8px 8px 0 var(--ink);height:680px}
 .w3d,.w3d *{transform-style:preserve-3d}
 .w3d div{position:absolute;box-sizing:border-box}
+.float{position:absolute;white-space:nowrap;border-radius:14px;background:#fff;border:2px solid var(--ink)}
+.seg{height:44px;padding:0 16px;border-radius:9px;border:none;font-size:14px;font-weight:700;background:transparent;color:var(--ink)}
+.seg[aria-pressed="true"]{background:var(--ink);color:var(--sun)}
+.ctl{pointer-events:auto;display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:#fff;border:2px solid var(--ink);font-size:14px;font-weight:700}
+
+.card{border-radius:22px;border:2px solid var(--ink);padding:18px 20px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.card h3{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.card .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card .he{font-family:Heebo,sans-serif;font-size:13px;font-weight:600}
+.card .note{font-size:14px;color:var(--muted)}
+.disc{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.now{background:var(--ink);color:#fff}
+.now .note{color:#DCCDE6}
+.now #activity{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:40px;line-height:1;color:var(--sun);letter-spacing:-.02em}
+.sand{background:#FFF1C9}.mint{background:#D9F4E8}.sky{background:#DCEBFF}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--ink);font-size:15px;font-weight:700;background:var(--ink);color:var(--sun)}
+.btn:disabled{background:rgba(42,21,51,.08);border-color:transparent;color:var(--muted)}
+#shadeBtn{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;color:var(--ink)}
+#shadeBtn[aria-pressed="true"]{background:var(--ink);color:var(--sun)}
+.bar{height:14px;border-radius:7px;background:#fff;border:2px solid var(--ink);overflow:hidden}
+.bar div{height:100%;background:var(--ember)}
+
+.band{padding:clamp(56px,8vw,116px) 0}
+.band h2{font-size:clamp(38px,5.6vw,76px);font-weight:800;max-width:14em}
+.band .intro{max-width:38em;margin-top:18px;font-size:clamp(17px,1.4vw,20px)}
+.dark{background:var(--ink);color:#fff}
+.dark .intro{color:#E6DAEE}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;margin-top:44px}
+.cols h3{font-size:26px;font-weight:700;margin:16px 0 8px}
+.cols p{color:#E6DAEE}
+.facts{margin-top:48px;padding:24px 26px;border-radius:22px;background:#3B2247;max-width:60em;display:flex;flex-direction:column;gap:12px}
+.facts a{color:var(--sun);text-underline-offset:3px}
+.thoughts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:44px}
+.thought{border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.thought h3{font-size:24px;font-weight:700}
+.thought .disc{background:var(--ink);color:#fff}
+.thought .he{font-family:Heebo,sans-serif;font-weight:600;font-size:14px;text-align:left}
+.white{background:#fff}
+.protos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:38px 30px;margin:48px 0 0;list-style:none;padding:0}
+.proto figure{margin:0;border-radius:24px;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);overflow:hidden;background:#0F172A}
+.proto img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.proto img.fit{object-fit:contain}
+.proto .name{display:flex;align-items:center;gap:14px;margin:24px 0 8px}
+.proto .n{flex:none;width:46px;height:46px;border-radius:50%;background:var(--sun);border:2px solid var(--ink);display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px}
+.proto h3{font-size:30px;font-weight:800}
+.proto p{color:var(--muted);max-width:34em}
+.proto p a{font-weight:700;color:var(--ink);text-underline-offset:3px}
+.green{background:var(--leafd);color:#fff}
+.reads{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 40px}
+.reads li{border-top:2px solid rgba(255,255,255,.35);padding:18px 0}
+.reads a{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:24px;color:#fff;text-underline-offset:4px}
+.reads span{display:block;margin-top:4px;color:#DDF3E7}
+footer{background:var(--ink);color:#E6DAEE;padding:36px 0;font-size:15px}
+footer a{color:var(--sun)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:640px){.hero{padding-bottom:130px}#scene,.proto figure{box-shadow:5px 5px 0 var(--ink)}}
 </style>
 </head>
 <body>
-<div style="min-height: 100vh; box-sizing: border-box; padding: clamp(16px, 2.4vw, 32px); background: #F3F4F6; color: #17191C; font-family: Inter, Heebo, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
-<div style="max-width: 1376px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
 
-<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px">
-  <div style="display: flex; flex-direction: column; gap: 2px">
-    <a href="/" style="font-size: 13px; font-weight: 600; text-decoration: none">← islamhassadya.com</a>
-    <h1 style="margin: 0; font-family: 'Space Grotesk', Heebo, sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.01em">Burrowlight</h1>
-    <div style="font-size: 14px; color: #5E646C">Live 3D habitat monitor for a Sudanese tortoise · concept prototype, simulated data · <span lang="he" dir="rtl">מערכת ניטור חכמה לסביבת צבים</span></div>
-  </div>
-  <div style="display: flex; align-items: center; gap: 10px">
-    <div style="padding: 0 14px; height: 44px; display: flex; align-items: center; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5E8; font-size: 14px; color: #5E646C">Demo clock&nbsp;<span id="clock" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; color: #17191C; font-variant-numeric: tabular-nums">07:00</span></div>
-    <button id="pauseBtn" style="min-width: 96px; height: 44px; padding: 0 18px; border-radius: 12px; border: none; background: #17191C; color: #FFFFFF; font-size: 14px; font-weight: 600">Pause</button>
+<header class="hero">
+  <div class="wrap">
+    <nav class="top" aria-label="Page">
+      <a href="/">← islamhassadya.com</a>
+      <div class="links"><a href="#issue">The issue</a><a href="#design">Design thoughts</a><a href="#prototypes">Prototypes</a><a href="#learn">Learn more</a></div>
+    </nav>
+    <p class="course">A Tech 4 Lab course project</p>
+    <h1>Burrowlight</h1>
+    <p class="lede">A smart habitat for a Sudanese tortoise who never stops digging. See where he is, what he dug, and which holes to fill so he can dig again.</p>
+    <p class="hebrew" lang="he" dir="rtl">מערכת ניטור חכמה לסביבת צבים</p>
   </div>
 </header>
 
-<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
-
-<main style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-
-  <section id="scene" style="position: relative; overflow: hidden; border-radius: 20px; border: 1px solid #DDE0E4; background: #E9EBEE; height: 680px">
-
+<div class="wrap live" id="live">
+<main>
+  <section id="scene" aria-label="Live 3D prototype">
     <div id="world" class="w3d" role="img" aria-label="3D view of the tortoise enclosure: shelter with a clear roof, digging sandbox with a camera, pond, trees and a sensor boundary" style="position: absolute; left: 50%; top: 55%; width: 720px; height: 520px; margin: -260px 0 0 -360px">
-      <div style="inset: -34px; background: #EFE9DA; border: 1px solid #D8CFB8; border-radius: 10px"></div>
+      <div style="inset: -34px; background: #EFE3C2; border: 2px solid #C9B37E; border-radius: 12px"></div>
       <div id="fixed" style="left: 0; top: 0"></div>
       <div style="left: 66px; top: 66px; width: 238px; height: 216px; transform-origin: 0 0; transform: translateZ(90px) rotateY(-6.7deg); background: rgba(255, 255, 255, 0.24); border: 3px solid rgba(255, 255, 255, 0.95); box-shadow: inset 0 0 0 1px rgba(120, 140, 160, 0.5)"></div>
-      <div id="shadeCloth" style="display: none; left: 66px; top: 66px; width: 119px; height: 216px; transform-origin: 0 0; transform: translateZ(93px) rotateY(-6.7deg); background: repeating-linear-gradient(90deg, rgba(38, 50, 62, 0.66) 0 6px, rgba(38, 50, 62, 0.48) 6px 12px)"></div>
+      <div id="shadeCloth" style="display: none; left: 66px; top: 66px; width: 119px; height: 216px; transform-origin: 0 0; transform: translateZ(93px) rotateY(-6.7deg); background: repeating-linear-gradient(90deg, rgba(42, 21, 51, 0.7) 0 6px, rgba(42, 21, 51, 0.5) 6px 12px)"></div>
       <div style="left: 530px; top: 66px; width: 160px; height: 8px; background: #B9B3A7; transform-origin: 0 50%; transform: translateZ(230px) rotateZ(114.6deg)"></div>
       <div id="dyn" style="left: 0; top: 0"></div>
     </div>
 
-    <div id="plan" style="display: none; position: absolute; inset: 0; padding: 72px 16px 16px; box-sizing: border-box; align-items: center; justify-content: center; background: #0F172A">
-      <img src="plan.svg" alt="Architectural drawing of the habitat: plan view, front section and the three subsystems" style="max-width: 100%; max-height: 100%; border-radius: 8px">
+    <div id="plan" style="display: none; position: absolute; inset: 0; padding: 76px 16px 16px; box-sizing: border-box; align-items: center; justify-content: center; background: #0F172A">
+      <img src="img/initial-drawing.svg" alt="Initial drawing of the habitat: plan view, front section and the three subsystems" style="max-width: 100%; max-height: 100%; border-radius: 8px">
     </div>
 
-    <div id="pill" style="position: absolute; white-space: nowrap; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5E8; left: 16px; top: 16px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; font-size: 14px; font-weight: 600">
-      <span id="pillDot" style="width: 10px; height: 10px; border-radius: 50%; background: #8A9099"></span><span id="pillText">Resting · Shelter</span>
+    <div id="pill" class="float" style="left: 16px; top: 16px; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; font-size: 15px; font-weight: 700">
+      <span id="pillDot" style="width: 12px; height: 12px; border-radius: 50%; background: #8A9099"></span><span id="pillText">Resting · Shelter</span>
     </div>
 
-    <div style="position: absolute; white-space: nowrap; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5E8; right: 16px; top: 16px; display: flex; gap: 4px; padding: 4px">
-      <button id="liveBtn" aria-pressed="true" style="height: 44px; padding: 0 16px; border-radius: 9px; border: none; font-size: 14px; font-weight: 600">3D live</button>
-      <button id="planBtn" aria-pressed="false" style="height: 44px; padding: 0 16px; border-radius: 9px; border: none; font-size: 14px; font-weight: 600">Plan drawing</button>
+    <div class="float" style="right: 16px; top: 16px; display: flex; gap: 4px; padding: 3px">
+      <button id="liveBtn" class="seg" aria-pressed="true">Live 3D</button>
+      <button id="planBtn" class="seg" aria-pressed="false">Initial drawing</button>
     </div>
 
     <div id="viewCtl" style="position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; pointer-events: none">
-      <div style="pointer-events: auto; display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5E8">
-        <label for="yaw" style="font-size: 14px; font-weight: 600">Rotate view</label>
-        <input id="yaw" type="range" min="-180" max="180" step="1" value="-45" style="width: 140px; height: 44px; accent-color: #0B7F7B">
+      <div class="ctl">
+        <label for="yaw">Rotate view</label>
+        <input id="yaw" type="range" min="-180" max="180" step="1" value="-45" style="width: 140px; height: 44px; accent-color: #F26B21">
       </div>
-      <div style="pointer-events: auto; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E3E5E8">
-        <label for="boundary" style="font-size: 14px; font-weight: 600">Boundary</label>
-        <select id="boundary" style="height: 36px; border-radius: 8px; border: 1px solid #CBD0D6; background: #FFFFFF; color: #17191C; font-size: 14px; padding: 0 8px">
+      <div class="ctl">
+        <label for="boundary">Boundary</label>
+        <select id="boundary" style="height: 34px; border-radius: 8px; border: 2px solid #2A1533; background: #FFFFFF; color: #2A1533; font-size: 14px; font-weight: 600; padding: 0 6px">
           <option>Clear panels</option><option>Wooden rails</option><option>Stone wall</option><option>Hedge</option>
         </select>
       </div>
     </div>
   </section>
 
-  <section style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
-    <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; margin-bottom: 6px">Activity log</h2>
+  <section class="card">
+    <h3>What he did today</h3>
     <div id="log"></div>
   </section>
 </main>
 
-<aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
-
-  <section style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px" aria-live="off">
-    <div style="font-size: 13px; color: #5E646C">Right now</div>
-    <div id="activity" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.15">Resting</div>
-    <div id="zoneName" style="font-size: 15px; font-weight: 600">Shelter</div>
-    <div id="detail" style="font-size: 14px; color: #5E646C"></div>
+<aside>
+  <section class="card now">
+    <div class="head">
+      <span class="note">Right now, demo clock <strong id="clock" style="color: #fff; font-variant-numeric: tabular-nums">07:00</strong></span>
+      <button id="pauseBtn" class="btn" style="min-height: 44px; background: var(--sun); color: var(--ink); border-color: var(--sun)">Pause</button>
+    </div>
+    <div id="activity">Resting</div>
+    <div id="zoneName" style="font-size: 18px; font-weight: 700">Shelter</div>
+    <div id="detail" class="note"></div>
   </section>
 
-  <section style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
-    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
-      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px">Sandbox camera</h2>
-      <span lang="he" dir="rtl" style="font-size: 13px; color: #5E646C">ארגז חול לחפירה</span>
+  <section class="card sand">
+    <div class="head">
+      <div style="display: flex; align-items: center; gap: 12px"><span class="disc" style="background: var(--sun)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg></span><h3>Sandbox camera</h3></div>
+      <span class="he" lang="he" dir="rtl">ארגז חול לחפירה</span>
     </div>
-    <div id="cvStatus" style="font-size: 15px; font-weight: 600"></div>
-    <div style="height: 12px; border-radius: 6px; background: #EEF0F2; overflow: hidden">
-      <div id="depthBar" style="height: 100%; border-radius: 6px; background: #D97706; width: 0"></div>
-    </div>
-    <div id="depthText" style="font-size: 14px; color: #5E646C"></div>
-    <button id="fillBtn" style="min-height: 48px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600"></button>
-    <div style="font-size: 13px; color: #5E646C">Fill the burrow once he walks away. He comes back to fresh sand and keeps digging. Burrows filled today: <span id="fills">0</span></div>
+    <div id="cvStatus" style="font-size: 16px; font-weight: 700"></div>
+    <div class="bar"><div id="depthBar" style="width: 0"></div></div>
+    <div id="depthText" class="note"></div>
+    <button id="fillBtn" class="btn"></button>
+    <div class="note">Fill the burrow once he walks away. He comes back to fresh sand and keeps digging. Burrows filled today: <span id="fills">0</span></div>
   </section>
 
-  <section style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
-    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
-      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px">Fence sensors</h2>
-      <span lang="he" dir="rtl" style="font-size: 13px; color: #5E646C">גדר חכמה</span>
+  <section class="card mint">
+    <div class="head">
+      <div style="display: flex; align-items: center; gap: 12px"><span class="disc" style="background: #7FDDB4"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M19 4v16M5 9h14M5 15h14"/></svg></span><h3>Fence sensors</h3></div>
+      <span class="he" lang="he" dir="rtl">גדר חכמה</span>
     </div>
-    <div id="fenceStatus" style="font-size: 15px; font-weight: 600"></div>
-    <div style="font-size: 14px; color: #5E646C">Motion beam 14 cm above the ground, all four sides. Alerts today: <span id="alerts">0</span></div>
+    <div id="fenceStatus" style="font-size: 16px; font-weight: 700"></div>
+    <div class="note">Motion beam 14 cm above the ground, all four sides. Alerts today: <span id="alerts">0</span></div>
   </section>
 
-  <section style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
-    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
-      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px">Shelter roof</h2>
-      <span lang="he" dir="rtl" style="font-size: 13px; color: #5E646C">מחסה עם גג שקוף</span>
+  <section class="card sky">
+    <div class="head">
+      <div style="display: flex; align-items: center; gap: 12px"><span class="disc" style="background: #9CC6FF"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>Shelter roof</h3></div>
+      <span class="he" lang="he" dir="rtl">גג שקוף</span>
     </div>
-    <div style="font-size: 14px; color: #5E646C">Clear roof, so you can always see where he is inside.</div>
-    <button id="shadeBtn" aria-pressed="false" style="min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid #CBD0D6; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; font-weight: 600"><span>Partial shade · <span lang="he" dir="rtl">הצללה חלקית</span></span><span id="shadeLabel">Off</span></button>
+    <div class="note">Clear roof, so you can always see where he is inside.</div>
+    <button id="shadeBtn" class="btn" aria-pressed="false"><span>Partial shade, <span lang="he" dir="rtl">הצללה חלקית</span></span><span id="shadeLabel">Off</span></button>
   </section>
 </aside>
+</div>
 
-</div>
-</div>
-</div>
+<section class="band dark" id="issue" style="margin-top: clamp(56px, 8vw, 116px)">
+  <div class="wrap">
+    <h2>He is built to dig. Most enclosures are not built for that.</h2>
+    <p class="intro">This is the issue we set out to solve. Three things go wrong when a digging tortoise lives in a yard that people have to look after.</p>
+    <div class="cols">
+      <article><span class="disc" style="background: var(--sun)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 20l2-6 5-5M14 9l3-3 2 2-3 3M12 7l5 5"/></svg></span><h3>Digging is how he copes with heat</h3><p>In the wild he shelters from the sun underground. Most burrows are about 75 cm deep, and some tortoises dig tunnel systems of 3 m or more. Stop the digging and you take away the thing he most wants to do.</p></article>
+      <article><span class="disc" style="background: var(--ember)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-6 6-9 9-9s6 3 9 9M3 21h18M9 4h6"/></svg></span><h3>Once he is under cover, he is gone</h3><p>A keeper who cannot see him cannot tell where he is or whether he is fine. Lifting lids and reaching into holes to check is hard on the animal and on the keeper.</p></article>
+      <article><span class="disc" style="background: #7FDDB4"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></span><h3>A finished hole ends the fun</h3><p>He digs, walks away and leaves the hole behind. If nobody fills it, the fresh ground runs out and he has nothing left to dig.</p></article>
+    </div>
+    <div class="facts">
+      <p>The Sudanese tortoise, also called the African spurred or sulcata tortoise, is the largest mainland tortoise. Adults easily reach 76 cm and well over 45 kg <a href="https://animals.sandiegozoo.org/node/292">(San Diego Zoo)</a>.</p>
+      <p>It lives along the southern edge of the Sahara, in the <a href="https://www.britannica.com/place/Sahel">Sahel (Britannica)</a>, and takes shelter from that heat in burrows <a href="https://www.marylandzoo.org/animal/sulcata-tortoise/">(Maryland Zoo)</a>.</p>
+      <p>It has been listed as Endangered on the IUCN Red List since 2021 <a href="https://rigazoo.lv/en/animals/african-spurred-tortoise/">(Riga Zoo)</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="design">
+  <div class="wrap">
+    <h2>How we thought it through</h2>
+    <p class="intro">Let him dig, but in a place we can see, and reset the ground behind him so the digging never runs out.</p>
+    <div class="thoughts">
+      <article class="thought" style="background: #DCEBFF"><span class="disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>A roof you can see through</h3><p class="he" lang="he" dir="rtl">מחסה עם גג שקוף</p><p>The shelter has a clear roof, so one look tells you where he is. Nobody lifts a lid to check.</p></article>
+      <article class="thought" style="background: #EADCF5"><span class="disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18M3 9l3-5h12l3 5M6 9v11M18 9v11M9 13h6M9 17h6"/></svg></span><h3>Shade on half of it</h3><p class="he" lang="he" dir="rtl">הצללה חלקית</p><p>A clear roof can turn a shelter into a greenhouse. Shade cloth over part of it keeps it cool and still leaves a window.</p></article>
+      <article class="thought" style="background: #FFF1C9"><span class="disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 20l2-6 5-5M14 9l3-3 2 2-3 3M12 7l5 5"/></svg></span><h3>A box made for digging</h3><p class="he" lang="he" dir="rtl">ארגז חול לחפירה</p><p>A deep sand bed sits right next to the shelter, joined by a doorway. He digs where we planned for it, not under the fence.</p></article>
+      <article class="thought" style="background: #FFE1D0"><span class="disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></span><h3>Fill the hole, and he digs again</h3><p class="he" lang="he" dir="rtl">לוודא שסוגרים את הבורות</p><p>A camera over the sand spots a burrow he has left. A keeper fills it, the camera confirms the sand is level, and he comes back to ground that feels new.</p></article>
+      <article class="thought" style="background: #D9F4E8"><span class="disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M19 4v16M5 9h14M5 15h14"/></svg></span><h3>A boundary that notices</h3><p class="he" lang="he" dir="rtl">גדר חכמה עם חיישן תנועה</p><p>A low motion beam runs around the yard and reports when he gets close to the edge. The boundary itself can be clear panels, rails, stone or hedge.</p></article>
+      <article class="thought" style="background: #F5E8CF"><span class="disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14ZM5 19l8-8"/></svg></span><h3>A yard that feels like outside</h3><p>Water to drink, trees for shade, rocks and plants to walk around. The technology stays at the edges.</p></article>
+      <article class="thought" style="background: var(--ink); color: #fff"><span class="disc" style="background: var(--sun); color: var(--ink)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 2-3 2-5 1 0 2 1 2 2 0-2 0-4 0-6ZM6 21h12"/></svg></span><h3>Still on the table</h3><p style="color: #E6DAEE">The initial version tried two more ideas: finding him by body heat when he is out of sight, and warming the ground below a set depth so he stops digging there. Neither is in the 3D version yet.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band white" id="prototypes">
+  <div class="wrap">
+    <h2>Every prototype, from first drawing to live 3D</h2>
+    <p class="intro">These are prototypes. Nothing here is built yet, and the readings in the 3D version are simulated.</p>
+    <ol class="protos">
+      <li class="proto">
+        <figure><a href="img/initial-drawing.svg"><img class="fit" src="img/initial-drawing.svg" alt="Initial drawing: top-down plan and front section of the enclosure with the sandbox, shelter and sensor fence" loading="lazy"></a></figure>
+        <div class="name"><span class="n">1</span><h3>Initial drawing</h3></div>
+        <p>The first plan: a 360 × 260 cm enclosure with three parts drawn to scale. A digging sandbox with a camera, a shelter with a clear roof, and a fence with motion sensors.</p>
+      </li>
+      <li class="proto">
+        <figure><a href="img/concept-render.jpg"><img src="img/concept-render.jpg" alt="Concept render: wooden shelter with a clear roof beside a sandbox with an overhead camera, and a fence with a sensor beam" loading="lazy"></a></figure>
+        <div class="name"><span class="n">2</span><h3>Concept render</h3></div>
+        <p>A picture of how the drawing could look once built, made with an AI image tool. It set the look for the wood, the clear roof and the sensor beam.</p>
+      </li>
+      <li class="proto">
+        <figure><a href="img/initial-version.jpg"><img src="img/initial-version.jpg" alt="Screenshot of the initial version: a dark dashboard with a 3D enclosure, a camera view, shade slider and a hole refill list" loading="lazy"></a></figure>
+        <div class="name"><span class="n">3</span><h3>Initial version</h3></div>
+        <p>The first one that moved. A simple 3D yard with a camera view, a shade slider, a warmed floor and a list of holes to refill. Shown here as a screenshot.</p>
+      </li>
+      <li class="proto">
+        <figure><a href="#live"><img src="img/3d-version.jpg" alt="The 3D version: the tortoise in the sandbox, with trees, a pond and clear boundary panels" loading="lazy"></a></figure>
+        <div class="name"><span class="n">4</span><h3>3D version</h3></div>
+        <p>The one running at the top of this page. He walks, digs, drinks and trips the boundary beam, and you can fill his burrow yourself. <a href="#live">Watch it live</a></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band green" id="learn">
+  <div class="wrap">
+    <h2>Learn more about the tortoise</h2>
+    <ul class="reads">
+      <li><a href="https://www.britannica.com/animal/tortoise">Britannica: Tortoise</a><span>What makes a tortoise a tortoise, from shell to legs.</span></li>
+      <li><a href="https://www.britannica.com/place/Sahel">Britannica: Sahel</a><span>The dry belt south of the Sahara that he comes from.</span></li>
+      <li><a href="https://www.britannica.com/place/Sahara-desert-Africa">Britannica: Sahara</a><span>The desert on the northern side of his range.</span></li>
+      <li><a href="https://animals.sandiegozoo.org/node/292">San Diego Zoo: African spurred tortoise</a><span>Size, character and life in a shell.</span></li>
+      <li><a href="https://www.marylandzoo.org/animal/sulcata-tortoise/">Maryland Zoo: Sulcata tortoise</a><span>How he lives, and how deep he digs.</span></li>
+      <li><a href="https://iucn-tftsg.org/wp-content/uploads/crm.5.110.sulcata.v1.2020.pdf">IUCN turtle specialists: species account</a><span>The detailed conservation report (PDF).</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/African_spurred_tortoise">Wikipedia: African spurred tortoise</a><span>A general overview with further references.</span></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Burrowlight is a concept prototype made for the Tech 4 Lab course. All readings on this page are simulated. <a href="/">Back to islamhassadya.com</a></div>
+</footer>
 
 <script>
 /* Tiny stand-in for the design tool's component base, so the same logic runs on a plain page. */
@@ -440,6 +592,7 @@ class Component extends DCLogic {
 }
 
 var c = new Component(), last = null, cache = {}, fixedOf = null;
+if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) c.state.paused = true;
 var $ = function (id) { return document.getElementById(id); };
 var set = function (id, prop, val) {
   var k = id + '.' + prop;
@@ -463,14 +616,14 @@ function paint() {
   if (v.isLive) {
     $('dyn').innerHTML = v.flats.slice(n).map(flatHtml).join('') +
       '<div style="left:0;top:0;width:0;height:0;transform:' + v.camT + '">' +
-        '<div style="left:-80px;top:8px;width:160px;height:150px;clip-path:polygon(50% 0,0 100%,100% 100%);background:linear-gradient(to bottom,rgba(14,165,233,.42),rgba(14,165,233,.04));opacity:' + v.coneOp + '"></div>' +
+        '<div style="left:-80px;top:8px;width:160px;height:150px;clip-path:polygon(50% 0,0 100%,100% 100%);background:linear-gradient(to bottom,rgba(42,125,225,.5),rgba(42,125,225,.05));opacity:' + v.coneOp + '"></div>' +
         '<div style="left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,#C2C7CD);border:1px solid #9AA0A8"></div>' +
         '<div style="left:-9px;top:0;width:18px;height:18px;border-radius:50%;background:#1E2226;border:2px solid #38BDF8"></div>' +
       '</div>' +
       '<div style="left:0;top:0;width:0;height:0;transform:' + v.tortT + '">' +
         v.tort.map(function (p) { return '<div style="border-radius:50%;width:' + p.w + ';height:' + p.h + ';margin:' + p.m + ';background:' + p.bg + ';border:' + p.bd + ';transform:' + p.t + '"></div>'; }).join('') +
       '</div>' +
-      v.labels.map(function (b) { return '<div style="left:0;top:0;width:0;height:0;transform:' + b.t + '"><div style="transform:translate(-50%,-100%);white-space:nowrap;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:' + b.bg + ';color:' + b.fg + '">' + b.text + '</div></div>'; }).join('');
+      v.labels.map(function (b, i) { return '<div style="left:0;top:0;width:0;height:0;transform:' + b.t + '"><div style="transform:translate(-50%,-100%);white-space:nowrap;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;border:2px solid #2A1533;background:' + (i ? '#FFFFFF' : '#2A1533') + ';color:' + (i ? '#2A1533' : '#FFC83D') + '">' + b.text + '</div></div>'; }).join('');
   }
   set('scene', 'height', v.sceneH);
   set('world', 'transform', v.worldT);
@@ -483,23 +636,21 @@ function paint() {
   set('pillText', 'text', v.activity + ' · ' + v.zoneName);
   set('clock', 'text', v.clock);
   set('pauseBtn', 'text', v.pauseLabel);
-  set('liveBtn', 'background', v.liveBg); set('liveBtn', 'color', v.liveFg);
-  set('planBtn', 'background', v.planBg); set('planBtn', 'color', v.planFg);
   $('liveBtn').setAttribute('aria-pressed', v.isLive); $('planBtn').setAttribute('aria-pressed', v.isPlan);
   set('activity', 'text', v.activity); set('zoneName', 'text', v.zoneName); set('detail', 'text', v.detail);
-  set('cvStatus', 'text', v.cvStatus); set('cvStatus', 'color', v.cvColor);
+  set('cvStatus', 'text', v.cvStatus); set('cvStatus', 'color', v.cvColor === '#0B7F7B' ? '#12704A' : '#A13A06');
   set('depthBar', 'width', v.depthPct); set('depthText', 'text', v.depthText);
-  set('fillBtn', 'text', v.fillLabel); set('fillBtn', 'background', v.fillBg); set('fillBtn', 'color', v.fillFg);
+  set('fillBtn', 'text', v.fillLabel);
   $('fillBtn').disabled = v.fillDisabled;
   set('fills', 'text', String(v.fills)); set('alerts', 'text', String(v.alerts));
-  set('fenceStatus', 'text', v.fenceStatus); set('fenceStatus', 'color', v.fenceColor);
-  set('shadeBtn', 'background', v.shadeBg); set('shadeBtn', 'color', v.shadeFg); set('shadeLabel', 'text', v.shadeLabel);
+  set('fenceStatus', 'text', v.fenceStatus); set('fenceStatus', 'color', v.fenceColor === '#0B7F7B' ? '#12704A' : '#B91C1C');
+  set('shadeLabel', 'text', v.shadeLabel);
   $('shadeBtn').setAttribute('aria-pressed', v.shade);
   var key = v.log.map(function (e) { return e.time + e.text; }).join('|');
   if (cache.log !== key) {
     cache.log = key;
     $('log').innerHTML = v.log.map(function (e) {
-      return '<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #EEF0F2;font-size:14px"><span style="flex:none;width:10px;height:10px;border-radius:50%;background:' + e.dot + '"></span><span style="flex:none;width:48px;color:#5E646C;font-variant-numeric:tabular-nums">' + e.time + '</span><span style="min-width:0">' + e.text + '</span></div>';
+      return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:2px solid #EFE7F5;font-size:15px"><span style="flex:none;width:12px;height:12px;border-radius:50%;background:' + e.dot + '"></span><span style="flex:none;width:50px;font-weight:700;font-variant-numeric:tabular-nums">' + e.time + '</span><span style="min-width:0">' + e.text + '</span></div>';
     }).join('');
   }
 }
