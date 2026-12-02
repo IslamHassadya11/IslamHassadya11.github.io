@@ -1,7 +1,7 @@
 /* Project REWIND · live classroom activity · Machines, Out of Control · English and Hebrew */
 const CONFIG = { ENDPOINT: "https://script.google.com/macros/s/AKfycbws0DbFeMy6HNM0TS53yRQAIpeTrtOWfcEKrvZJvU1Oa3zhgvNFmfQgjuTHuKA21jvQ/exec" };   // paste the Apps Script /exec URL here so the four team laptops and the wall share posts
-const WORK_MIN = 10;                // the group work
-const ALERT_MIN = 5;                // the flash-forward arrives when a team posts its first answer, or at minute 5 if it has not yet
+const WORK_MIN = 15;                // the group work
+// the flash-forward arrives only when the lecturers press "Send the flash-forward to all" on the wall
 
 const KEY = "rewind_v4";
 let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
@@ -255,7 +255,7 @@ function submitTeam(k, final) {
   send("submit", k, JSON.stringify({ dec: d.dec, cond: d.cond, dec2: final ? d.dec2 : "", final: !!final, rule: d.rule,
     q: [0, 1].map(i => clean(L["q" + i])), spec: clean(L.spec), arg: clean(L.arg), fix: clean(L.fix) }));
   m.innerHTML = `<span class="sentok">✓ ${final ? T("Final answer posted.", "התשובה הסופית פורסמה.") : T("Posted.", "פורסם.")}</span>`;
-  drawStat(k); if (!final) setTimeout(() => showFF(k), 1200);
+  drawStat(k);
 }
 function drawStat(k) {
   const ss = session(), el = $("#wallStat"); if (!el) return;
