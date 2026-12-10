@@ -137,12 +137,65 @@
 <div aria-label="סינון פרויקטים" class="filters" role="group">
 <button class="chip on" data-f="all">הכול</button>
 <button class="chip" data-f="web">ווב</button>
+<button class="chip" data-f="systems">מערכות ומשחקים</button>
 <button class="chip" data-f="java">Java</button>
 <button class="chip" data-f="data">דאטה ולמידת מכונה</button>
 <button class="chip" data-f="award">זוכי פרסים</button>
 </div>
 </div>
 <div class="cases" id="projectGrid">
+<article class="project case" data-cat="systems">
+<div class="case-media">
+<div class="frame-win">
+<div class="win-bar"><i></i><i></i><i></i><span>Whispers in the Vault · משחק מרובה משתתפים</span></div>
+<button aria-label="הגדלת צילום המסך" class="shot" type="button"><img alt="Whispers in the Vault: מסך הבית עם דמויות השודדים הרעולים" height="750" loading="lazy" src="../assets/shots/vault-home.jpg" width="1200"/></button>
+</div>
+<div aria-label="צילומי מסך נוספים" class="thumbs">
+<button class="on" data-src="../assets/shots/vault-home.jpg" type="button"><img alt="מסך הבית" height="200" loading="lazy" src="../assets/shots/vault-home-t.jpg" width="320"/></button>
+<button data-src="../assets/shots/vault-play.jpg" type="button"><img alt="בתוך הבנק" height="200" loading="lazy" src="../assets/shots/vault-play-t.jpg" width="320"/></button>
+<button data-src="../assets/shots/vault-getaway.jpg" type="button"><img alt="הבריחה" height="200" loading="lazy" src="../assets/shots/vault-getaway-t.jpg" width="320"/></button>
+<button data-src="../assets/shots/vault-meeting.jpg" type="button"><img alt="פגישה והצבעה" height="200" loading="lazy" src="../assets/shots/vault-meeting-t.jpg" width="320"/></button>
+</div>
+</div>
+<div class="case-body">
+<p class="label" data-edit="">קוד ב-GitHub · פרויקט אישי</p>
+<h3 data-edit="">Whispers in the Vault</h3>
+<p data-edit="">משחק שוד תלת-ממדי מקוון מרובה משתתפים. צוות שודדים פורץ יחד לבנק, אבל אחד מהם הוא בסתר שוטר סמוי, ובפגישות ובהצבעות מחליטים את מי להוציא מהמשחק.</p>
+<ul class="hl">
+<li data-edit="">שרת ⁦C#⁩ שמריץ כל חדר בזמן אמת דרך WebSockets ובודק כל מהלך, כך ששחקנים לא יכולים לרמות</li>
+<li data-edit="">תצוגה מעבר לכתף ותצוגת גוף ראשון בתלת-ממד בדפדפן, עם דמויות מקוריות ומונפשות</li>
+<li data-edit="">שחקני מחשב שמוצאים את דרכם בבנק ומבלפים בפגישות</li>
+</ul>
+<ul class="tags"><li>⁦C#⁩</li><li>ASP.NET Core</li><li>WebSockets</li><li>Three.js</li></ul>
+<div class="p-links"><a class="btn primary sm" href="https://github.com/IslamHassadya11/whispers-in-the-vault" rel="noopener" target="_blank">קוד</a></div>
+</div>
+</article>
+<article class="project case" data-cat="systems">
+<div class="case-media">
+<div class="frame-win">
+<div class="win-bar"><i></i><i></i><i></i><span>The Silicon Conductor · מחסנית דרייברים</span></div>
+<button aria-label="הגדלת צילום המסך" class="shot" type="button"><img alt="The Silicon Conductor: סצנה תלת-ממדית שרונדרה ב-GPU המדומה, עם מונים לכל שכבה" height="750" loading="lazy" src="../assets/shots/silicon-render.jpg" width="1200"/></button>
+</div>
+<div aria-label="צילומי מסך נוספים" class="thumbs">
+<button class="on" data-src="../assets/shots/silicon-render.jpg" type="button"><img alt="פריים מרונדר" height="200" loading="lazy" src="../assets/shots/silicon-render-t.jpg" width="320"/></button>
+<button data-src="../assets/shots/silicon-trace.jpg" type="button"><img alt="מעקב ומפענח פקודות" height="200" loading="lazy" src="../assets/shots/silicon-trace-t.jpg" width="320"/></button>
+<button data-src="../assets/shots/silicon-fault.jpg" type="button"><img alt="התאוששות מתקלות" height="200" loading="lazy" src="../assets/shots/silicon-fault-t.jpg" width="320"/></button>
+<button data-src="../assets/shots/silicon-tests.jpg" type="button"><img alt="בדיקות" height="200" loading="lazy" src="../assets/shots/silicon-tests-t.jpg" width="320"/></button>
+</div>
+</div>
+<div class="case-body">
+<p class="label" data-edit="">קוד ב-GitHub · פרויקט אישי</p>
+<h3 data-edit="">The Silicon Conductor</h3>
+<p data-edit="">מחסנית דרייברים זעירה ל-GPU ב-⁦C++17⁩, מ-API בסגנון Direct3D ועד GPU מדומה מבוסס אריחים, כך שהיא רצה על כל מחשב גם בלי כרטיס גרפי.</p>
+<ul class="hl">
+<li data-edit="">דרייבר במצב משתמש שבודק כל פקודת ציור ומקודד אותה לבאפרים של פקודות</li>
+<li data-edit="">דרייבר במצב ליבה עם ניהול זיכרון GPU, טבלאות דפים, fences, תזמון והתאוששות מתקלות</li>
+<li data-edit="">GPU מדומה עם MMU ו-TLB שמרנדר באריחים על כמה תהליכונים, עם בדיקות ב-⁦C++⁩ וב-Python</li>
+</ul>
+<ul class="tags"><li>⁦C++17⁩</li><li>CMake</li><li>Multithreading</li><li>Python</li></ul>
+<div class="p-links"><a class="btn primary sm" href="https://github.com/IslamHassadya11/silicon-conductor" rel="noopener" target="_blank">קוד</a></div>
+</div>
+</article>
 <article class="project case" data-cat="web data">
 <div class="case-media">
 <div class="frame-win">
