@@ -44,7 +44,21 @@ In `/opt/reelcut/reelcut.env` on the server (then `sudo systemctl restart reelcu
 | `RATE_LIMIT` | `60` | Jobs per hour |
 | `WORKERS` | `2` | Jobs that run at the same time |
 | `ALLOWED_ORIGINS` | islamhassadya.com | Sites allowed to call the API |
-| `YTDLP_COOKIES` | none | Contents of a `cookies.txt`, if a site asks you to sign in or YouTube says "confirm you're not a bot" |
+| `COOKIES_FILE` | `/opt/reelcut/cookies.txt` | Cookies from a signed-in browser, for YouTube's "confirm you're not a bot" (see below) |
+
+## YouTube says "confirm you're not a bot"
+
+YouTube blocks cloud servers unless the request looks signed in. Use a spare Google account,
+since YouTube can restrict accounts used this way.
+
+1. In Chrome, install the extension **Get cookies.txt LOCALLY** and allow it in Incognito.
+2. Open an Incognito window, sign in to YouTube, open youtube.com, and export the cookies with
+   the extension. Then close the Incognito window, so YouTube doesn't replace those cookies.
+3. Rename the file to `cookies.txt` and upload it:
+   `scp -i oracle.key cookies.txt ubuntu@SERVER-IP:~`
+4. On the server: `sudo mv ~/cookies.txt /opt/reelcut/cookies.txt`
+
+It's used on the next download. Repeat when YouTube starts blocking again (cookies expire).
 
 ## Handy commands
 

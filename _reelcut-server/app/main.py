@@ -37,14 +37,29 @@ MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "95"))   # Cloudflare free plan c
 WORKERS = int(os.getenv("WORKERS", "2"))
 RATE_LIMIT = int(os.getenv("RATE_LIMIT", "60"))           # jobs per visitor per hour
 MAX_ACTIVE = int(os.getenv("MAX_ACTIVE", "12"))           # jobs waiting or running at once
-COOKIES_FILE: Optional[str] = None
 ACCESS_KEY = os.getenv("ACCESS_KEY", "").strip()      # password for the page; empty = open to all
 
-# Optional: paste the contents of a Netscape cookies.txt into YTDLP_COOKIES
-# (helps when a host's IP gets "confirm you're not a bot" from YouTube).
+# YouTube blocks cloud servers unless you pass a signed-in browser's cookies.
+# Put an exported cookies.txt at COOKIES_FILE (default /opt/reelcut/cookies.txt);
+# it's picked up on the next download, no restart needed. yt-dlp writes cookies
+# back, so it works on its own copy in WORK_DIR.
+COOKIES_SRC = Path(os.getenv("COOKIES_FILE", "/opt/reelcut/cookies.txt"))
 if os.getenv("YTDLP_COOKIES"):
-    COOKIES_FILE = str(WORK_DIR / "cookies.txt")
-    Path(COOKIES_FILE).write_text(os.environ["YTDLP_COOKIES"])
+    COOKIES_SRC = WORK_DIR / "cookies-env.txt"
+    COOKIES_SRC.write_text(os.environ["YTDLP_COOKIES"])
+
+
+def cookies_file() -> Optional[str]:
+    try:
+        if not COOKIES_SRC.is_file():
+            return None
+        copy = WORK_DIR / "cookies.txt"
+        if not copy.exists() or copy.stat().st_mtime < COOKIES_SRC.stat().st_mtime:
+            shutil.copyfile(COOKIES_SRC, copy)
+        return str(copy)
+    except OSError:
+        return None
+
 
 STATIC_DIR = Path(os.getenv("STATIC_DIR", Path(__file__).parent / "static"))
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv(
@@ -77,8 +92,9 @@ jobs_lock = threading.Lock()
 # --------------------------------------------------------------- helpers ----
 def base_opts() -> dict:
     opts = {"quiet": True, "no_warnings": True, "noplaylist": True}
-    if COOKIES_FILE:
-        opts["cookiefile"] = COOKIES_FILE
+    cf = cookies_file()
+    if cf:
+        opts["cookiefile"] = cf
     return opts
 
 
@@ -232,8 +248,8 @@ def preview_for(data: dict, direct: Optional[str]) -> Optional[dict]:
 def clean_error(msg: str) -> str:
     msg = re.sub(r"\x1b\[[0-9;]*m", "", msg).replace("ERROR: ", "")
     if "confirm you" in msg and "bot" in msg:
-        return ("YouTube is blocking this server as a bot. Add a cookies.txt via the "
-                "YTDLP_COOKIES setting (see README).")
+        return ("YouTube is blocking the server as a bot. It needs a fresh cookies.txt "
+                "from a signed-in browser (see the ReelCut README).")
     if "Unsupported URL" in msg:
         return "That site or link isn't supported."
     return msg.split("\n")[0][:300]
