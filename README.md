@@ -25,6 +25,7 @@ Drafts are kept in your browser until you press **Reset everything**. Visitors n
 - `mesila/` is built from the [Mesila](https://github.com/IslamHassadya11/Mesila) repository by `tools/build_mesila.py` (guest mode only: grades stay in the visitor's browser).
 - `petalcalc/` is the single-file build of [petal-calc](https://github.com/IslamHassadya11/petal-calc), served at islamhassadya.com/petalcalc/.
 - `burrowlight/` is Burrowlight, a single-file concept prototype of a smart tortoise habitat monitor (live 3D view, simulated data), served at islamhassadya.com/burrowlight/.
+- `reelcut/` is ReelCut, an MP3/MP4 downloader and cutter with a YouTube-style design, at islamhassadya.com/reelcut/. Its server code is in `_reelcut-server/` (not published by Pages) and runs on the Oracle VM; see `_reelcut-server/README.md`.
 - `assets/shots/` holds the project screenshots (1200×750 JPEG, plus `-t` thumbnails).
 
 ## Themes

@@ -1,0 +1,58 @@
+# ReelCut server
+
+The engine behind **islamhassadya.com/reelcut/**, an MP3/MP4 downloader and cutter.
+The page lives in `/reelcut/` (served by GitHub Pages). This folder holds the API. GitHub
+Pages skips folders that start with `_`, so this one isn't published on the site.
+
+- `app/main.py`: FastAPI + yt-dlp + ffmpeg. Endpoints: `/api/info`, `/api/download`,
+  `/api/cut` (upload a file and trim it), `/api/jobs/{id}`, `/api/jobs/{id}/file`, `/api/health`.
+- Runs on the Oracle VM as the `reelcut` systemd service on `127.0.0.1:8010`. The Cloudflare
+  tunnel publishes it as `https://reelcut-api.islamhassadya.com`.
+
+## Deploying
+
+**Once**, on the server:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/IslamHassadya11/islamhassadya11.github.io/main/_reelcut-server/deploy/install.sh | bash
+```
+
+Then in Cloudflare: **Networking → Tunnels → job-radar → Routes → Add route → Published
+application**: subdomain `reelcut-api`, domain `islamhassadya.com`, service `http://localhost:8010`.
+
+**After that, push to GitHub and you're done.** The server checks every 5 minutes and redeploys
+when `_reelcut-server/` changes. Changes to `/reelcut/` go live through GitHub Pages as usual.
+yt-dlp updates itself once a day.
+
+## Settings
+
+Optional, in `/opt/reelcut/reelcut.env` on the server (then `sudo systemctl restart reelcut`):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `MAX_DURATION` | `10800` | Longest video allowed, in seconds |
+| `MAX_UPLOAD_MB` | `95` | Largest upload for "Cut a file" (Cloudflare's free plan stops at 100 MB) |
+| `FILE_TTL` | `1800` | Seconds a finished file stays downloadable |
+| `RATE_LIMIT` | `30` | Jobs per visitor per hour |
+| `WORKERS` | `2` | Jobs that run at the same time |
+| `ALLOWED_ORIGINS` | islamhassadya.com | Sites allowed to call the API |
+| `YTDLP_COOKIES` | none | Contents of a `cookies.txt`, if YouTube starts saying "confirm you're not a bot" |
+
+## Handy commands
+
+```bash
+sudo journalctl -u reelcut -f              # live log
+sudo journalctl -u reelcut-update -n 20    # what the auto-deploy did
+sudo systemctl start reelcut-update        # deploy right now instead of waiting 5 minutes
+```
+
+## Running it on your computer
+
+```bash
+pip install -r requirements.txt
+cd app && STATIC_DIR=../../reelcut uvicorn main:app --port 8010
+```
+
+Then open http://localhost:8010 and set `window.REELCUT_API = ""` in `reelcut/config.js` while testing.
+
+Only download content you own or have permission to use.
