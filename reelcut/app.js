@@ -30,10 +30,16 @@
     const t = $("toast"); t.textContent = msg; t.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
   };
-  async function api(path, opts) {
+  let accessKey = store.get("rc-key", "");
+  const fileUrl = (jobId) => `${API}/api/jobs/${jobId}/file` + (accessKey ? `?key=${encodeURIComponent(accessKey)}` : "");
+  async function api(path, opts = {}) {
     let res;
-    try { res = await fetch(API + path, opts); }
+    const headers = { ...(opts.headers || {}) };
+    if (accessKey) headers["X-ReelCut-Key"] = accessKey;
+    try { res = await fetch(API + path, { ...opts, headers }); }
     catch { throw new Error("Can't reach the ReelCut server. Try again in a minute."); }
+    if (res.status === 401 && path !== "/api/check") { showLock(true); throw new Error("Enter your password first."); }
+    if (res.status === 204) return {};
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail ? (typeof data.detail === "string" ? data.detail : "Invalid request.") : `Server error (${res.status})`);
     return data;
@@ -131,7 +137,7 @@
       if (j.status === "done") {
         bar.classList.remove("indeterminate"); ui.fill.style.width = "100%";
         ui.pct.textContent = j.size ? fmtBytes(j.size) : "";
-        ui.save.href = `${API}/api/jobs/${jobId}/file`;
+        ui.save.href = fileUrl(jobId);
         ui.save.setAttribute("download", j.name || "");
         ui.saveLabel.textContent = "Save " + (j.name && j.name.length < 38 ? j.name : (meta.kind || "file").toUpperCase());
         ui.save.hidden = false;
@@ -282,7 +288,7 @@
     timeline: $("uTimeline"), fill: $("uFill"), hStart: $("uStart"), hEnd: $("uEnd"),
     tipStart: $("uTipStart"), tipEnd: $("uTipEnd"), startIn: $("uStartIn"), endIn: $("uEndIn"), len: $("uLen"),
   });
-  let maxMb = 95;
+  let maxMb = 1024;
   document.querySelectorAll("[data-ukind]").forEach((c) => (c.onclick = () => {
     ukind = c.dataset.ukind;
     document.querySelectorAll("[data-ukind]").forEach((x) => x.classList.toggle("active", x === c));
@@ -330,6 +336,7 @@
     ui.fill.parentElement.classList.remove("indeterminate");
     const xhr = new XMLHttpRequest();
     xhr.open("POST", API + "/api/cut");
+    if (accessKey) xhr.setRequestHeader("X-ReelCut-Key", accessKey);
     xhr.upload.onprogress = (e) => {
       if (!e.lengthComputable) return;
       const p = (e.loaded / e.total) * 100;
@@ -337,6 +344,7 @@
     };
     xhr.onload = () => {
       let data = {}; try { data = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+      if (xhr.status === 401) { showLock(true); btn.disabled = false; ui.card.hidden = true; return; }
       if (xhr.status >= 400 || !data.job_id) {
         ui.card.classList.add("error"); ui.msg.textContent = data.detail || `Upload failed (${xhr.status})`; ui.pct.textContent = ""; btn.disabled = false; return;
       }
@@ -369,7 +377,7 @@
       card.onclick = async () => {
         try {
           const j = await api(`/api/jobs/${it.jobId}`);
-          if (j.status === "done") { const a = document.createElement("a"); a.href = `${API}/api/jobs/${it.jobId}/file`; a.download = it.name || ""; a.click(); return; }
+          if (j.status === "done") { const a = document.createElement("a"); a.href = fileUrl(it.jobId); a.download = it.name || ""; a.click(); return; }
         } catch { /* expired */ }
         if (it.url) { urlInput.value = it.url; $("clearBtn").hidden = false; $("urlForm").requestSubmit(); }
         else toast("That file has expired on the server.");
@@ -379,14 +387,44 @@
   }
   $("clearHistBtn").onclick = () => { store.set("rc-history", []); renderHistory(); };
 
+  // ---------------------------------------------------------------- password lock
+  function showLock(wrong) {
+    $("lock").hidden = false; $("lockErr").hidden = !wrong || !accessKey;
+    $("lockInput").value = ""; setTimeout(() => $("lockInput").focus(), 50);
+  }
+  async function keyWorks(k) {
+    try { const r = await fetch(API + "/api/check", { headers: { "X-ReelCut-Key": k } }); return r.ok; }
+    catch { return null; }
+  }
+  $("lockForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const k = $("lockInput").value.trim(); if (!k) return;
+    const ok = await keyWorks(k);
+    if (ok === null) { toast("Can't reach the ReelCut server."); return; }
+    if (!ok) { $("lockErr").hidden = false; $("lockInput").select(); return; }
+    accessKey = k; store.set("rc-key", k);
+    $("lock").hidden = true; $("lockBtn").hidden = false; toast("Unlocked");
+    if (pendingUrl) { urlInput.value = pendingUrl; pendingUrl = null; $("urlForm").requestSubmit(); }
+  });
+  $("lockBtn").onclick = () => { accessKey = ""; store.set("rc-key", ""); $("lockBtn").hidden = true; showLock(false); };
+
   // ---------------------------------------------------------------- boot
   renderQuality();
-  api("/api/health").then((h) => { maxMb = h.max_upload_mb || maxMb; $("maxMb").textContent = maxMb; })
-    .catch(() => {
+  let pendingUrl = new URLSearchParams(location.search).get("url");
+  (async () => {
+    let h;
+    try { h = await api("/api/health"); }
+    catch {
       const b = document.createElement("div"); b.className = "banner";
       b.textContent = "The ReelCut server isn't reachable right now, so downloads won't work yet.";
       $("view-link").prepend(b);
-    });
-  const qp = new URLSearchParams(location.search).get("url");
-  if (qp) { urlInput.value = qp; $("clearBtn").hidden = false; $("urlForm").requestSubmit(); }
+      return;
+    }
+    maxMb = h.max_upload_mb || maxMb; $("maxMb").textContent = maxMb;
+    if (h.locked) {
+      if (!accessKey || !(await keyWorks(accessKey))) { showLock(false); return; }
+      $("lockBtn").hidden = false;
+    }
+    if (pendingUrl) { urlInput.value = pendingUrl; $("clearBtn").hidden = false; pendingUrl = null; $("urlForm").requestSubmit(); }
+  })();
 })();

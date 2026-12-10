@@ -5,6 +5,7 @@ report progress over polling, and their files are deleted after FILE_TTL.
 """
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import re
@@ -22,7 +23,7 @@ from typing import Literal, Optional
 import yt_dlp
 from yt_dlp.utils import download_range_func
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -32,11 +33,12 @@ WORK_DIR = Path(os.getenv("WORK_DIR", tempfile.gettempdir())) / "reelcut"
 WORK_DIR.mkdir(parents=True, exist_ok=True)
 FILE_TTL = int(os.getenv("FILE_TTL", "1800"))              # seconds a result is kept
 MAX_DURATION = int(os.getenv("MAX_DURATION", "10800"))      # longest source allowed (s)
-MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "95"))   # Cloudflare free plan caps uploads at 100 MB
+MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "1024"))
 WORKERS = int(os.getenv("WORKERS", "2"))
-RATE_LIMIT = int(os.getenv("RATE_LIMIT", "30"))           # jobs per visitor per hour
+RATE_LIMIT = int(os.getenv("RATE_LIMIT", "60"))           # jobs per visitor per hour
 MAX_ACTIVE = int(os.getenv("MAX_ACTIVE", "12"))           # jobs waiting or running at once
 COOKIES_FILE: Optional[str] = None
+ACCESS_KEY = os.getenv("ACCESS_KEY", "").strip()      # password for the page; empty = open to all
 
 # Optional: paste the contents of a Netscape cookies.txt into YTDLP_COOKIES
 # (helps when a host's IP gets "confirm you're not a bot" from YouTube).
@@ -50,7 +52,23 @@ ALLOWED_ORIGINS = [o.strip() for o in os.getenv(
 
 app = FastAPI(title="ReelCut", docs_url="/api/docs")
 app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"],
-                   allow_headers=["*"], expose_headers=["Content-Disposition"])
+                   allow_headers=["*"], allow_credentials=False, expose_headers=["Content-Disposition"])
+
+
+@app.middleware("http")
+async def require_key(request: Request, call_next):
+    """With ACCESS_KEY set, every API call needs it (header, or ?key= for file links)."""
+    path = request.url.path
+    if ACCESS_KEY and path.startswith("/api/") and path not in ("/api/health", "/api/docs", "/openapi.json") \
+            and request.method != "OPTIONS":
+        given = request.headers.get("x-reelcut-key") or request.query_params.get("key") or ""
+        if not hmac.compare_digest(given.encode(), ACCESS_KEY.encode()):
+            return JSONResponse({"detail": "Wrong or missing password."}, status_code=401,
+                                headers={"Access-Control-Allow-Origin": request.headers.get("origin", "")}
+                                if request.headers.get("origin") in ALLOWED_ORIGINS else None)
+    return await call_next(request)
+
+
 pool = ThreadPoolExecutor(max_workers=WORKERS)
 jobs: dict[str, dict] = {}
 jobs_lock = threading.Lock()
@@ -87,7 +105,9 @@ hits: dict[str, list[float]] = {}
 
 def admit(request: Request) -> None:
     """Per-visitor rate limit and a cap on the queue, so one person can't hog the server."""
-    ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "?")
+    ip = request.client.host if request.client else "?"
+    if ip in ("127.0.0.1", "::1"):  # behind Caddy on the same machine
+        ip = (request.headers.get("x-forwarded-for") or ip).split(",")[0].strip()
     now = time.time()
     with jobs_lock:
         recent = [t for t in hits.get(ip, []) if now - t < 3600]
@@ -385,8 +405,14 @@ def job_file(job_id: str):
 
 @app.get("/api/health")
 def health():
-    return JSONResponse({"ok": True, "yt_dlp": yt_dlp.version.__version__,
+    return JSONResponse({"ok": True, "yt_dlp": yt_dlp.version.__version__, "locked": bool(ACCESS_KEY),
                          "max_duration": MAX_DURATION, "max_upload_mb": MAX_UPLOAD_MB})
+
+
+@app.get("/api/check")
+def check_key():
+    """Returns 200 only when the password is right (the middleware rejects it otherwise)."""
+    return Response(status_code=204)
 
 
 if STATIC_DIR.is_dir():  # local dev: serve the page too

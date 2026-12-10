@@ -1,2 +1,2 @@
-// Address of the ReelCut server (the Oracle VM, through the Cloudflare tunnel).
+// Address of the ReelCut server (the Oracle VM, reached directly, not through Cloudflare).
 window.REELCUT_API = "https://reelcut-api.islamhassadya.com";
