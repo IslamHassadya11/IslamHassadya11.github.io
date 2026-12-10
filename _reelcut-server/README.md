@@ -24,7 +24,7 @@ Pages skips folders that start with `_`, so this one isn't published on the site
 curl -fsSL https://raw.githubusercontent.com/IslamHassadya11/islamhassadya11.github.io/main/_reelcut-server/deploy/install.sh | bash
 ```
 
-2. Cloudflare: **Networking → Tunnels → job-radar → Routes → Add route → Published application**:
+2. Cloudflare: **Networking → Tunnels →** the tunnel that has `jobs.islamhassadya.com` **→ Routes → Add route → Published application**:
    subdomain `reelcut-api`, domain `islamhassadya.com`, service `http://localhost:8010`.
 
 **After that, push to GitHub and you're done.** The server checks every 5 minutes and redeploys
