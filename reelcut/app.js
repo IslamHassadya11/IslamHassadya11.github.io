@@ -38,10 +38,6 @@
     if (!res.ok) throw new Error(data.detail ? (typeof data.detail === "string" ? data.detail : "Invalid request.") : `Server error (${res.status})`);
     return data;
   }
-  const ytId = (url) => {
-    const m = url.match(/(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
-    return m ? m[1] : null;
-  };
 
   // ---------------------------------------------------------------- theme
   const applyTheme = (t) => { document.documentElement.dataset.theme = t; store.set("rc-theme", t); };
@@ -215,7 +211,7 @@
   function renderInfo() {
     $("watch").hidden = false;
     const player = $("player");
-    player.querySelector("iframe")?.remove();
+    player.querySelector(".preview-el")?.remove();
     $("thumb").hidden = false;
     $("thumb").src = info.thumbnail || "";
     $("thumb").style.visibility = info.thumbnail ? "visible" : "hidden";
@@ -225,7 +221,13 @@
     $("avatar").textContent = (info.uploader || "?").trim().charAt(0).toUpperCase();
     $("subline").textContent = [info.extractor, fmtViews(info.view_count)].filter(Boolean).join(" · ");
     $("openSrcBtn").href = info.webpage_url;
-    $("previewBtn").hidden = !ytId(info.url);
+    $("previewBtn").hidden = !info.preview;
+    $("player").classList.toggle("no-thumb", !info.thumbnail);
+    $("player").dataset.audio = String(!info.has_video);
+    const mp4Chip = document.querySelector('[data-kind="mp4"]');
+    mp4Chip.disabled = !info.has_video;
+    mp4Chip.title = info.has_video ? "" : "This source is audio only";
+    if (!info.has_video && kind === "mp4") document.querySelector('[data-kind="mp3"]').click();
     $("trimToggle").checked = false; $("trimmer").dataset.disabled = "true";
     $("trimToggle").disabled = !info.duration;
     trim.setDuration(info.duration || 1);
@@ -233,15 +235,27 @@
   }
 
   $("previewBtn").onclick = () => {
-    const id = ytId(info.url); if (!id) return;
+    const p = info.preview; if (!p) return;
     const { start, end } = trim.get();
     const useTrim = $("trimToggle").checked;
-    const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` + (useTrim ? `&start=${Math.floor(start)}&end=${Math.ceil(end)}` : "");
-    f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
-    $("player").querySelector("iframe")?.remove();
+    const s0 = useTrim ? Math.floor(start) : 0, e0 = Math.ceil(end);
+    let el;
+    if (p.type === "media") {
+      el = document.createElement(info.has_video ? "video" : "audio");
+      el.controls = true; el.autoplay = true; el.playsInline = true;
+      el.src = p.url + (useTrim ? `#t=${s0},${e0}` : "");
+      el.onerror = () => toast("This source can't be previewed here, but it can still be downloaded.");
+    } else {
+      el = document.createElement("iframe");
+      el.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; el.allowFullscreen = true;
+      if (p.type === "youtube") el.src = `https://www.youtube-nocookie.com/embed/${p.id}?autoplay=1&rel=0` + (useTrim ? `&start=${s0}&end=${e0}` : "");
+      else if (p.type === "vimeo") el.src = `https://player.vimeo.com/video/${p.id}?autoplay=1#t=${s0}s`;
+      else if (p.type === "dailymotion") el.src = `https://www.dailymotion.com/embed/video/${p.id}?autoplay=1&start=${s0}`;
+    }
+    el.className = "preview-el";
+    $("player").querySelector(".preview-el")?.remove();
     $("thumb").hidden = true; $("previewBtn").hidden = true;
-    $("player").appendChild(f);
+    $("player").appendChild(el);
   };
   $("copyLinkBtn").onclick = async () => {
     try { await navigator.clipboard.writeText(info.webpage_url); toast("Link copied"); } catch { toast("Couldn't copy"); }

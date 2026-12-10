@@ -4,7 +4,7 @@ The engine behind **islamhassadya.com/reelcut/**, an MP3/MP4 downloader and cutt
 The page lives in `/reelcut/` (served by GitHub Pages). This folder holds the API. GitHub
 Pages skips folders that start with `_`, so this one isn't published on the site.
 
-- `app/main.py`: FastAPI + yt-dlp + ffmpeg. Endpoints: `/api/info`, `/api/download`,
+- `app/main.py`: FastAPI + yt-dlp + ffmpeg. Works with any site yt-dlp supports (1,000+), plus direct media links. Endpoints: `/api/info`, `/api/download`,
   `/api/cut` (upload a file and trim it), `/api/jobs/{id}`, `/api/jobs/{id}/file`, `/api/health`.
 - Runs on the Oracle VM as the `reelcut` systemd service on `127.0.0.1:8010`. The Cloudflare
   tunnel publishes it as `https://reelcut-api.islamhassadya.com`.

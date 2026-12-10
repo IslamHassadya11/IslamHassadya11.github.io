@@ -5,6 +5,7 @@ report progress over polling, and their files are deleted after FILE_TTL.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -15,6 +16,7 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import urlparse
 from typing import Literal, Optional
 
 import yt_dlp
@@ -138,20 +140,73 @@ def info(url: str):
             raise HTTPException(422, "That playlist is empty.")
         data = entries[0]
 
+    fmts = data.get("formats") or []
     heights = sorted(
-        {f["height"] for f in data.get("formats") or [] if f.get("height") and f.get("vcodec") != "none"},
+        {f["height"] for f in fmts if f.get("height") and f.get("vcodec") != "none"},
         reverse=True,
     )
+    has_video = bool(heights) or any(f.get("vcodec") not in (None, "none") for f in fmts)
+    if not fmts and data.get("vcodec") not in (None, "none"):
+        has_video = True
+    duration = data.get("duration")
+
+    # Direct file links (generic extractor) carry no metadata: ask ffprobe.
+    direct = None
+    if data.get("extractor_key") == "Generic":
+        direct = data.get("url") or (fmts[-1].get("url") if fmts else None)
+        if direct and re.match(r"^https?://", direct):
+            probe = ffprobe(direct)
+            duration = duration or probe.get("duration")
+            if probe.get("height"):
+                heights = [probe["height"]]
+            has_video = probe.get("has_video", has_video)
+
     return {
         "title": data.get("title") or "Untitled",
-        "uploader": data.get("uploader") or data.get("channel") or data.get("extractor_key", ""),
-        "duration": data.get("duration"),
+        "uploader": data.get("uploader") or data.get("channel") or urlparse(data.get("webpage_url") or url).netloc,
+        "duration": duration,
         "thumbnail": data.get("thumbnail"),
         "webpage_url": data.get("webpage_url") or url,
         "heights": [h for h in heights if h >= 144][:8],
+        "has_video": has_video,
         "extractor": data.get("extractor_key"),
         "view_count": data.get("view_count"),
+        "preview": preview_for(data, direct),
     }
+
+
+def ffprobe(url: str) -> dict:
+    try:
+        res = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,height",
+             "-of", "json", url], capture_output=True, text=True, timeout=20)
+        d = json.loads(res.stdout or "{}")
+    except Exception:  # noqa: BLE001
+        return {}
+    streams = d.get("streams") or []
+    vids = [st for st in streams if st.get("codec_type") == "video" and st.get("height")]
+    out = {"has_video": bool(vids)} if streams else {}
+    if vids:
+        out["height"] = max(st["height"] for st in vids)
+    try:
+        out["duration"] = float(d["format"]["duration"])
+    except (KeyError, TypeError, ValueError):
+        pass
+    return out
+
+
+def preview_for(data: dict, direct: Optional[str]) -> Optional[dict]:
+    """How the page can play the source for previewing a cut."""
+    key = data.get("extractor_key") or ""
+    if key == "Youtube" and data.get("id"):
+        return {"type": "youtube", "id": data["id"]}
+    if key == "Vimeo" and str(data.get("id", "")).isdigit():
+        return {"type": "vimeo", "id": data["id"]}
+    if key == "Dailymotion" and data.get("id"):
+        return {"type": "dailymotion", "id": data["id"]}
+    if direct:
+        return {"type": "media", "url": direct}
+    return None
 
 
 def clean_error(msg: str) -> str:
