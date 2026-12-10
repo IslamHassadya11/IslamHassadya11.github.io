@@ -33,7 +33,7 @@ WORK_DIR = Path(os.getenv("WORK_DIR", tempfile.gettempdir())) / "reelcut"
 WORK_DIR.mkdir(parents=True, exist_ok=True)
 FILE_TTL = int(os.getenv("FILE_TTL", "1800"))              # seconds a result is kept
 MAX_DURATION = int(os.getenv("MAX_DURATION", "10800"))      # longest source allowed (s)
-MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "1024"))
+MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "95"))   # Cloudflare free plan caps uploads at 100 MB
 WORKERS = int(os.getenv("WORKERS", "2"))
 RATE_LIMIT = int(os.getenv("RATE_LIMIT", "60"))           # jobs per visitor per hour
 MAX_ACTIVE = int(os.getenv("MAX_ACTIVE", "12"))           # jobs waiting or running at once
@@ -106,8 +106,8 @@ hits: dict[str, list[float]] = {}
 def admit(request: Request) -> None:
     """Per-visitor rate limit and a cap on the queue, so one person can't hog the server."""
     ip = request.client.host if request.client else "?"
-    if ip in ("127.0.0.1", "::1"):  # behind Caddy on the same machine
-        ip = (request.headers.get("x-forwarded-for") or ip).split(",")[0].strip()
+    if ip in ("127.0.0.1", "::1"):  # reached through the Cloudflare tunnel on this machine
+        ip = request.headers.get("cf-connecting-ip") or ip
     now = time.time()
     with jobs_lock:
         recent = [t for t in hits.get(ip, []) if now - t < 3600]

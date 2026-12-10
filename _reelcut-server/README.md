@@ -6,29 +6,26 @@ Pages skips folders that start with `_`, so this one isn't published on the site
 
 - `app/main.py`: FastAPI + yt-dlp + ffmpeg. Works with any site yt-dlp supports (1,000+), plus direct media links. Endpoints: `/api/info`, `/api/download`,
   `/api/cut` (upload a file and trim it), `/api/jobs/{id}`, `/api/jobs/{id}/file`, `/api/health`.
-- Runs on the Oracle VM as the `reelcut` systemd service on `127.0.0.1:8010`, with Caddy in front
-  of it for HTTPS at `https://reelcut-api.islamhassadya.com`. That name points straight at the
-  server (Cloudflare proxy **off**): Cloudflare's free plan doesn't allow serving video through
-  its network or tunnels.
+- Runs on the Oracle VM as the `reelcut` systemd service on `127.0.0.1:8010`. The Cloudflare
+  tunnel publishes it as `https://reelcut-api.islamhassadya.com`, so the server's IP stays hidden.
 - **Private:** the page asks for a password (`ACCESS_KEY`) once per browser, and the API refuses
-  every request without it.
+  every request without it. The password lives only on the server, never in this public repo.
+- Note: Cloudflare's free plan formally doesn't allow serving video through its network or
+  tunnels. For one person's occasional downloads that's unlikely to be noticed; if Cloudflare ever
+  emails about it, move file delivery to Cloudflare R2 (allowed) or a DNS-only subdomain.
 
 ## Deploying
 
 **Once:**
 
-1. Oracle console: the instance's subnet → Security List → add two ingress rules, source
-   `0.0.0.0/0`, TCP, destination ports `80` and `443`.
-2. Cloudflare DNS: add an `A` record `reelcut-api` → the server's public IP, proxy status
-   **DNS only** (grey cloud).
-3. On the server:
+1. On the server, run this and type your password when it asks:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/IslamHassadya11/islamhassadya11.github.io/main/_reelcut-server/deploy/install.sh | bash
 ```
 
-It installs everything, opens the ports in the server's own firewall, gets the HTTPS
-certificate, and prints your password.
+2. Cloudflare: **Networking → Tunnels → job-radar → Routes → Add route → Published application**:
+   subdomain `reelcut-api`, domain `islamhassadya.com`, service `http://localhost:8010`.
 
 **After that, push to GitHub and you're done.** The server checks every 5 minutes and redeploys
 when `_reelcut-server/` changes. Changes to `/reelcut/` go live through GitHub Pages as usual.
@@ -40,9 +37,9 @@ In `/opt/reelcut/reelcut.env` on the server (then `sudo systemctl restart reelcu
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `ACCESS_KEY` | made by the installer | The password. Change it here; every browser then asks again |
+| `ACCESS_KEY` | asked by the installer | The password. Change it here; every browser then asks again |
 | `MAX_DURATION` | `10800` | Longest video allowed, in seconds |
-| `MAX_UPLOAD_MB` | `1024` | Largest upload for "Cut a file" |
+| `MAX_UPLOAD_MB` | `95` | Largest upload for "Cut a file" (Cloudflare's free plan stops at 100 MB) |
 | `FILE_TTL` | `1800` | Seconds a finished file stays downloadable |
 | `RATE_LIMIT` | `60` | Jobs per hour |
 | `WORKERS` | `2` | Jobs that run at the same time |

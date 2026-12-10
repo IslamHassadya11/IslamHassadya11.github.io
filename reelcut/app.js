@@ -288,7 +288,7 @@
     timeline: $("uTimeline"), fill: $("uFill"), hStart: $("uStart"), hEnd: $("uEnd"),
     tipStart: $("uTipStart"), tipEnd: $("uTipEnd"), startIn: $("uStartIn"), endIn: $("uEndIn"), len: $("uLen"),
   });
-  let maxMb = 1024;
+  let maxMb = 95;
   document.querySelectorAll("[data-ukind]").forEach((c) => (c.onclick = () => {
     ukind = c.dataset.ukind;
     document.querySelectorAll("[data-ukind]").forEach((x) => x.classList.toggle("active", x === c));
