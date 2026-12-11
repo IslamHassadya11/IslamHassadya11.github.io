@@ -40,6 +40,9 @@
     </form>
 
     <div class="topbar-right">
+      <button class="icon-btn" id="ytHelperBtn" aria-label="YouTube helper" title="Start/stop YouTube helper" hidden>
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      </button>
       <button class="icon-btn" id="lockBtn" aria-label="Lock this browser" title="Forget the password on this browser" hidden>
         <svg viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 007 6v2H6a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V10a2 2 0 00-2-2zm-6 9a2 2 0 110-4 2 2 0 010 4zm3.1-9H8.9V6a3.1 3.1 0 016.2 0z"/></svg>
       </button>
@@ -254,5 +257,40 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script>
+  // YouTube helper toggle
+  (async () => {
+    const btn = document.getElementById("ytHelperBtn");
+    if (!btn) return;
+    async function updateBtn() {
+      try {
+        const res = await fetch((window.REELCUT_API || "") + "/api/bgutil/status", {
+          headers: localStorage.getItem("rc-key") ? { "X-ReelCut-Key": JSON.parse(localStorage.getItem("rc-key")) } : {}
+        });
+        if (res.ok) {
+          const data = await res.json();
+          btn.hidden = false;
+          btn.title = data.active ? "Stop YouTube helper" : "Start YouTube helper";
+          btn.style.opacity = data.active ? "1" : "0.5";
+        }
+      } catch {}
+    }
+    btn.onclick = async () => {
+      const active = btn.title.includes("Stop");
+      const path = active ? "/api/bgutil/stop" : "/api/bgutil/start";
+      try {
+        const res = await fetch((window.REELCUT_API || "") + path, {
+          method: "POST",
+          headers: localStorage.getItem("rc-key") ? { "X-ReelCut-Key": JSON.parse(localStorage.getItem("rc-key")) } : {}
+        });
+        if (res.ok) {
+          toast(active ? "YouTube helper stopped" : "YouTube helper started");
+          setTimeout(updateBtn, 800);
+        } else toast("Couldn't change YouTube helper");
+      } catch { toast("Error talking to server"); }
+    };
+    updateBtn();
+  })();
+  </script>
 </body>
 </html>
