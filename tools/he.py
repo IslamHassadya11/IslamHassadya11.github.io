@@ -92,37 +92,6 @@ HE = {
   "Animated match trace that steps through the engine": "מעקב התאמה מונפש שעובר צעד אחר צעד במנוע",
   "Profiler that exposes catastrophic backtracking (ReDoS)": "פרופיילר שחושף נסיגה קטסטרופלית (ReDoS)",
   "Parsing": "ניתוח תחבירי", "Automata": "אוטומטים",
-  "Systems & games": "מערכות ומשחקים",
-  "C#": "⁦C#⁩", "C++17": "⁦C++17⁩",
-  "Code on GitHub · Personal project": "קוד ב-GitHub · פרויקט אישי",
-  "Whispers in the Vault · multiplayer game": "Whispers in the Vault · משחק מרובה משתתפים",
-  "Whispers in the Vault: the home screen with masked robber characters": "Whispers in the Vault: מסך הבית עם דמויות השודדים הרעולים",
-  "Whispers in the Vault: robbers moving through the 3D bank": "Whispers in the Vault: שודדים נעים בבנק התלת-ממדי",
-  "Whispers in the Vault: the crew loading gold into the getaway van": "Whispers in the Vault: הצוות מעמיס זהב לרכב המילוט",
-  "Whispers in the Vault: a meeting where players question each other and vote": "Whispers in the Vault: פגישה שבה השחקנים חוקרים זה את זה ומצביעים",
-  "Home screen": "מסך הבית", "Inside the bank": "בתוך הבנק", "The getaway": "הבריחה", "Meeting and vote": "פגישה והצבעה",
-  "An online multiplayer 3D heist game. A crew robs a bank together while one of them is secretly an undercover cop, and meetings and votes decide who gets thrown out.":
-    "משחק שוד תלת-ממדי מקוון מרובה משתתפים. צוות שודדים פורץ יחד לבנק, אבל אחד מהם הוא בסתר שוטר סמוי, ובפגישות ובהצבעות מחליטים את מי להוציא מהמשחק.",
-  "A C# server that runs every room live over WebSockets and checks each move, so players can't cheat":
-    "שרת ⁦C#⁩ שמריץ כל חדר בזמן אמת דרך WebSockets ובודק כל מהלך, כך ששחקנים לא יכולים לרמות",
-  "Over-the-shoulder and first-person 3D views in the browser, with original animated characters":
-    "תצוגה מעבר לכתף ותצוגת גוף ראשון בתלת-ממד בדפדפן, עם דמויות מקוריות ומונפשות",
-  "Computer players that find their way around the bank and bluff in meetings":
-    "שחקני מחשב שמוצאים את דרכם בבנק ומבלפים בפגישות",
-  "The Silicon Conductor · C++ driver stack": "The Silicon Conductor · מחסנית דרייברים",
-  "The Silicon Conductor: a 3D scene rendered by the simulated GPU, with per-layer counters": "The Silicon Conductor: סצנה תלת-ממדית שרונדרה ב-GPU המדומה, עם מונים לכל שכבה",
-  "The Silicon Conductor: one frame traced through every driver layer, and its decoded command buffer": "The Silicon Conductor: מעקב אחרי פריים אחד דרך כל שכבות הדרייבר, ובאפר הפקודות שלו מפוענח",
-  "The Silicon Conductor: an injected GPU fault that resets only the faulty context": "The Silicon Conductor: תקלת GPU מוזרקת שמאפסת רק את ההקשר התקול",
-  "The Silicon Conductor: C++ unit tests and Python system tests passing": "The Silicon Conductor: בדיקות יחידה ב-⁦C++⁩ ובדיקות מערכת ב-Python שעוברות",
-  "Rendered frame": "פריים מרונדר", "Trace and command decoder": "מעקב ומפענח פקודות", "Fault recovery": "התאוששות מתקלות", "Tests": "בדיקות",
-  "A tiny GPU driver stack in C++17, from a Direct3D-style API down to a simulated tile-based GPU, so it runs on any computer without a graphics card.":
-    "מחסנית דרייברים זעירה ל-GPU ב-⁦C++17⁩, מ-API בסגנון Direct3D ועד GPU מדומה מבוסס אריחים, כך שהיא רצה על כל מחשב גם בלי כרטיס גרפי.",
-  "A user-mode driver that validates draws and encodes them into command buffers":
-    "דרייבר במצב משתמש שבודק כל פקודת ציור ומקודד אותה לבאפרים של פקודות",
-  "A kernel-mode driver with GPU memory, page tables, fences, scheduling and fault recovery":
-    "דרייבר במצב ליבה עם ניהול זיכרון GPU, טבלאות דפים, fences, תזמון והתאוששות מתקלות",
-  "A simulated GPU with an MMU and TLB that renders in tiles on several threads, tested in C++ and Python":
-    "GPU מדומה עם MMU ו-TLB שמרנדר באריחים על כמה תהליכונים, עם בדיקות ב-⁦C++⁩ וב-Python",
   "Panther Ludo · desktop app": "Panther Ludo · אפליקציית דסקטופ",
   "Panther Ludo: the game board with two players' panther pieces": "Panther Ludo: לוח המשחק עם כלי הפנתרים של שני שחקנים",
   "Game board": "לוח המשחק", "Main menu": "תפריט ראשי", "Sign-in screen": "מסך הכניסה",
