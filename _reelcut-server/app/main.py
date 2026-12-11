@@ -419,6 +419,36 @@ def job_file(job_id: str):
     return FileResponse(job["file"], media_type=media, filename=job["name"])
 
 
+# ------------------------------------------------------------- bgutil control ----
+@app.get("/api/bgutil/status")
+def bgutil_status():
+    try:
+        res = subprocess.run(["sudo", "systemctl", "is-active", "bgutil-provider"],
+                             capture_output=True, text=True, timeout=10)
+        active = res.stdout.strip() == "active"
+        return {"active": active}
+    except Exception:
+        return {"active": False}
+
+
+@app.post("/api/bgutil/start")
+def start_bgutil():
+    try:
+        subprocess.run(["sudo", "systemctl", "start", "bgutil-provider"], check=True, timeout=15)
+        return {"status": "started"}
+    except subprocess.CalledProcessError:
+        raise HTTPException(500, "Failed to start the YouTube helper. Check the server logs.")
+
+
+@app.post("/api/bgutil/stop")
+def stop_bgutil():
+    try:
+        subprocess.run(["sudo", "systemctl", "stop", "bgutil-provider"], check=True, timeout=15)
+        return {"status": "stopped"}
+    except subprocess.CalledProcessError:
+        raise HTTPException(500, "Failed to stop the YouTube helper.")
+
+
 @app.get("/api/health")
 def health():
     return JSONResponse({"ok": True, "yt_dlp": yt_dlp.version.__version__, "locked": bool(ACCESS_KEY),
