@@ -11,7 +11,6 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- ======================= Top bar ======================= -->
   <header class="topbar">
     <div class="topbar-left">
       <button class="icon-btn" id="menuBtn" aria-label="Menu">
@@ -40,6 +39,9 @@
     </form>
 
     <div class="topbar-right">
+      <button class="icon-btn" id="ytHelperBtn" aria-label="YouTube helper" title="YouTube helper">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      </button>
       <button class="icon-btn" id="lockBtn" aria-label="Lock this browser" title="Forget the password on this browser" hidden>
         <svg viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 007 6v2H6a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V10a2 2 0 00-2-2zm-6 9a2 2 0 110-4 2 2 0 010 4zm3.1-9H8.9V6a3.1 3.1 0 016.2 0z"/></svg>
       </button>
@@ -50,7 +52,6 @@
   </header>
 
   <div class="layout">
-    <!-- ======================= Side rail ======================= -->
     <nav class="rail" id="rail">
       <button class="rail-item active" data-view="link">
         <svg viewBox="0 0 24 24"><path d="M10 15l5.2-3L10 9zm11-9H3a1 1 0 00-1 1v10a1 1 0 001 1h18a1 1 0 001-1V7a1 1 0 00-1-1zm-1 10H4V8h16zM6 20h12v-2H6z"/></svg>
@@ -67,7 +68,6 @@
     </nav>
 
     <main class="content">
-      <!-- ======================= Link view ======================= -->
       <section class="view" id="view-link">
         <div class="chips" role="tablist" aria-label="Format">
           <button class="chip active" data-kind="mp4">
@@ -76,7 +76,6 @@
             <svg viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1014 17V7h4V3z"/></svg>MP3 audio</button>
         </div>
 
-        <!-- empty state -->
         <div class="empty" id="emptyState">
           <div class="empty-art">
             <svg viewBox="0 0 120 90"><rect x="6" y="10" width="108" height="70" rx="14" fill="var(--surface-2)"/><path d="M50 30l26 15-26 15z" fill="var(--accent)"/><path d="M14 86h92" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><path d="M14 86h40" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="86" r="5" fill="var(--accent)"/></svg>
@@ -90,13 +89,11 @@
           </div>
         </div>
 
-        <!-- skeleton -->
         <div class="watch skeleton" id="skeleton" hidden>
           <div class="player sk"></div>
           <div class="side"><div class="sk line w80"></div><div class="sk line w50"></div><div class="sk block"></div></div>
         </div>
 
-        <!-- result -->
         <div class="watch" id="watch" hidden>
           <div class="primary">
             <div class="player" id="player">
@@ -119,7 +116,6 @@
               </div>
             </div>
 
-            <!-- trimmer -->
             <div class="card trim-card">
               <div class="card-head">
                 <h3><svg viewBox="0 0 24 24"><path d="M9.6 7.6a3.5 3.5 0 10-1.4 1.4L10.6 12l-2.4 3a3.5 3.5 0 101.4 1.4L12 14l7 7h3v-1L9.6 7.6zM6.5 8a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 11a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM19 3l-6 6 2 2 7-7V3z"/></svg>Cut</h3>
@@ -140,7 +136,6 @@
             </div>
           </div>
 
-          <!-- side panel -->
           <aside class="side">
             <div class="card">
               <h3 class="side-h">Quality</h3>
@@ -164,7 +159,6 @@
         </div>
       </section>
 
-      <!-- ======================= Upload view ======================= -->
       <section class="view" id="view-upload" hidden>
         <div class="chips" aria-label="Output format">
           <button class="chip active" data-ukind="mp4"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11z"/></svg>Export MP4</button>
@@ -227,7 +221,6 @@
         </div>
       </section>
 
-      <!-- ======================= History view ======================= -->
       <section class="view" id="view-history" hidden>
         <div class="section-head">
           <h2>History</h2>
@@ -254,5 +247,48 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script>
+  (async () => {
+    const btn = document.getElementById("ytHelperBtn");
+    if (!btn) return;
+    function getKey() {
+      try { return JSON.parse(localStorage.getItem("rc-key") || "null"); } catch { return null; }
+    }
+    async function updateBtn() {
+      try {
+        const key = getKey();
+        const res = await fetch((window.REELCUT_API || "") + "/api/bgutil/status", {
+          headers: key ? { "X-ReelCut-Key": key } : {}
+        });
+        if (res.ok) {
+          const data = await res.json();
+          btn.title = data.active ? "YouTube helper is ON (click to stop)" : "YouTube helper is OFF (click to start)";
+          btn.style.opacity = data.active ? "1" : "0.4";
+          btn.style.filter = data.active ? "none" : "grayscale(1)";
+        }
+      } catch {}
+    }
+    btn.onclick = async () => {
+      const key = getKey();
+      const currentlyOn = btn.title.includes("ON");
+      const path = currentlyOn ? "/api/bgutil/stop" : "/api/bgutil/start";
+      try {
+        const res = await fetch((window.REELCUT_API || "") + path, {
+          method: "POST",
+          headers: key ? { "X-ReelCut-Key": key } : {}
+        });
+        if (res.ok) {
+          toast(currentlyOn ? "YouTube helper stopped" : "YouTube helper started");
+          setTimeout(updateBtn, 800);
+        } else {
+          toast("Couldn't change YouTube helper");
+        }
+      } catch {
+        toast("Error talking to server");
+      }
+    };
+    updateBtn();
+  })();
+  </script>
 </body>
 </html>
